@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Junior Tseka | Guided Business Systems Analyst Showcase</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#FAF9F6',
+            surface: '#FFFFFF',
+            warmborder: '#E7E5E4',
+            ink: '#1C1917',
+            muted: '#57534E',
+            tealbrand: '#0F766E',
+            tealsoft: '#F0FDFA',
+            amberbrand: '#D97706',
+            ambersoft: '#FFFBEB'
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #1C1917;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    .editorial-card {
+      background: #FFFFFF;
+      border: 1px solid #E7E5E4;
+      box-shadow: 0 2px 6px rgba(28, 25, 23, 0.03), 0 8px 24px rgba(28, 25, 23, 0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .editorial-card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(28, 25, 23, 0.06), 0 12px 28px rgba(28, 25, 23, 0.07);
+    }
+
+    /* Guided Tour Spotlight Ring */
+    @keyframes spotlightPulse {
+      0% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(15, 118, 110, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0); }
+    }
+    .tour-spotlight {
+      border-color: #0F766E !important;
+      outline: 2px solid #0F766E;
+      outline-offset: 2px;
+      animation: spotlightPulse 1.8s infinite;
+    }
+
+    /* Tactile Toggle Switch */
+    .toggle-track {
+      width: 46px;
+      height: 26px;
+      border-radius: 9999px;
+      background-color: #D6D3D1;
+      position: relative;
+      transition: background-color 0.22s ease;
+      flex-shrink: 0;
+    }
+    .toggle-track.active {
+      background-color: #0F766E;
+    }
+    .toggle-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .toggle-track.active .toggle-thumb {
+      transform: translateX(20px);
+    }
+
+    /* Subtle "Try this" pulsing badge */
+    @keyframes badgePulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.04); opacity: 0.88; }
+    }
+    .try-badge {
+      animation: badgePulse 2.3s ease-in-out infinite;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stage-enter {
+      animation: fadeSlideUp 0.24s ease-out;
+    }
+
+    /* WhatsApp chat wallpaper */
+    .wa-wallpaper {
+      background-color: #EFEAE2;
+      background-image: radial-gradient(#D8D1C5 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    /* Syntax-styled Gherkin */
+    .gh-kw { color: #5EEAD4; font-weight: 700; }
+    .gh-ft { color: #FCD34D; font-weight: 700; }
+    .gh-str { color: #86EFAC; }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F5F5F4; }
+    ::-webkit-scrollbar-thumb { background: #D6D3D1; border-radius: 9999px; }
+
+    /* Clean Print Summary */
+    @media print {
+      body { background: #FFFFFF !important; color: #1C1917 !important; padding-bottom: 0 !important; }
+      header, footer, .no-print, #toast-container, #welcome-modal, #contact-modal, #guided-tour-bar {
+        display: none !important;
+      }
+      .editorial-card {
+        box-shadow: none !important;
+        border: 1px solid #D6D3D1 !important;
+        break-inside: avoid;
+      }
+      .tour-spotlight {
+        outline: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-tealsoft selection:text-tealbrand">
+
+  <!-- Hidden file input for optional local HD portrait swap -->
+  <input type="file" id="avatar-upload-input" accept="image/*" class="hidden" onchange="handleAvatarSwap(event)" />
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-20 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- WELCOME MODAL (AUTO-OPENS ON FIRST LOAD)                              -->
+  <!-- ===================================================================== -->
+  <div id="welcome-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/55 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl border border-warmborder max-w-xl w-full p-6 sm:p-8 shadow-2xl stage-enter max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center gap-4 mb-5">
+        <img class="junior-avatar w-16 h-16 rounded-full object-cover border-2 border-tealbrand shadow-sm shrink-0" alt="Junior Tseka portrait" />
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-tealsoft text-tealbrand text-[11px] font-bold uppercase tracking-wider mb-1">Guided Portfolio Showcase</span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-ink leading-tight">Junior Tseka | Business Systems Analyst</h2>
+        </div>
+      </div>
+
+      <p class="text-sm text-ink leading-relaxed mb-4">
+        Hi, I'm Junior Tseka. I built this interactive workspace so you and your hiring team can see how I approach everyday Business Systems Analysis, configuration-first support and simulation-led SDLC delivery.
+      </p>
+
+      <div class="rounded-2xl bg-canvas border border-warmborder p-4 mb-4">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-tealbrand mb-2.5">What you will experience in 2 minutes</div>
+        <ul class="space-y-2 text-xs sm:text-sm text-ink">
+          <li class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-tealbrand text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <span><strong>Configuration-First Triage:</strong> Solving quick wins in system settings before pulling developers off a sprint.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-amberbrand text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <span><strong>Live Client Simulations Before Coding:</strong> Clickable prototypes stakeholders can test and approve before build begins.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-tealbrand text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <span><strong>Clean Developer &amp; Operations Handovers:</strong> Clear Gherkin criteria, field mappings, specialist runbooks and UAT checklists.</span>
+          </li>
+        </ul>
+      </div>
+
+      <p class="text-[11px] text-muted italic mb-6">
+        Confidentiality note: All three scenarios below use realistic fictional South African companies inspired by everyday financial services, insurance and operations challenges.
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button onclick="startGuidedTourFromModal()" class="flex-1 py-3 px-5 rounded-xl bg-tealbrand hover:bg-[#0B5D56] text-white text-sm font-bold shadow-sm transition">
+          Start 2-Minute Guided Tour &rarr;
+        </button>
+        <button onclick="closeWelcomeModal()" class="py-3 px-5 rounded-xl bg-white hover:bg-canvas border border-warmborder text-ink text-sm font-semibold transition">
+          Explore Freely
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CONTACT JUNIOR MODAL                                                  -->
+  <!-- ===================================================================== -->
+  <div id="contact-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl border border-warmborder max-w-md w-full p-6 shadow-2xl stage-enter">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <img class="junior-avatar w-12 h-12 rounded-full object-cover border-2 border-tealbrand" alt="Junior Tseka" />
+          <div>
+            <h2 class="text-base font-extrabold text-ink">Contact Junior Tseka</h2>
+            <p class="text-xs text-muted">Pretoria, Gauteng</p>
+          </div>
+        </div>
+        <button onclick="toggleContactModal(false)" class="p-2 rounded-xl text-muted hover:bg-canvas hover:text-ink transition" aria-label="Close contact modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-2.5 text-xs sm:text-sm">
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-canvas border border-warmborder">
+          <div>
+            <div class="text-[10px] font-bold uppercase text-muted">Phone</div>
+            <div class="font-semibold text-ink">064 661 2346</div>
+          </div>
+          <button onclick="copyText('064 661 2346', 'Phone number copied!')" class="px-3 py-1.5 rounded-lg bg-white border border-warmborder hover:bg-tealsoft hover:text-tealbrand text-ink text-xs font-bold transition">
+            Copy
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-canvas border border-warmborder">
+          <div>
+            <div class="text-[10px] font-bold uppercase text-muted">Email</div>
+            <div class="font-semibold text-ink">tsekajnr@outlook.com</div>
+          </div>
+          <button onclick="copyText('tsekajnr@outlook.com', 'Email address copied!')" class="px-3 py-1.5 rounded-lg bg-tealbrand hover:bg-[#0B5D56] text-white text-xs font-bold transition">
+            Copy
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-canvas border border-warmborder">
+          <a href="https://linkedin.com/in/junior-tseka" target="_blank" rel="noopener noreferrer" class="min-w-0 flex-1">
+            <div class="text-[10px] font-bold uppercase text-muted">LinkedIn</div>
+            <div class="font-semibold text-tealbrand truncate">linkedin.com/in/junior-tseka</div>
+          </a>
+          <button onclick="copyText('https://linkedin.com/in/junior-tseka', 'LinkedIn URL copied!')" class="px-3 py-1.5 rounded-lg bg-white border border-warmborder hover:bg-tealsoft hover:text-tealbrand text-ink text-xs font-bold transition">
+            Copy
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-canvas border border-warmborder">
+          <a href="https://juniortseka.northernbatch.co.za" target="_blank" rel="noopener noreferrer" class="min-w-0 flex-1">
+            <div class="text-[10px] font-bold uppercase text-muted">Portfolio</div>
+            <div class="font-semibold text-tealbrand truncate">juniortseka.northernbatch.co.za</div>
+          </a>
+          <button onclick="copyText('https://juniortseka.northernbatch.co.za', 'Portfolio URL copied!')" class="px-3 py-1.5 rounded-lg bg-white border border-warmborder hover:bg-tealsoft hover:text-tealbrand text-ink text-xs font-bold transition">
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-5 flex justify-end">
+        <button onclick="toggleContactModal(false)" class="px-4 py-2 rounded-xl bg-ink text-white text-xs font-bold hover:bg-stone-800 transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- STICKY TOP HEADER BAR                                                 -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-warmborder">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand Identity -->
+        <div class="flex items-center gap-3.5">
+          <button onclick="document.getElementById('avatar-upload-input').click()" title="Click to upload a local HD portrait" class="group relative shrink-0 focus:outline-none">
+            <img class="junior-avatar w-12 h-12 rounded-full object-cover border-2 border-tealbrand shadow-sm" alt="Junior Tseka portrait" />
+            <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white"></span>
+            <span class="absolute inset-0 rounded-full bg-ink/65 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-[9px] font-bold">
+              HD
+            </span>
+          </button>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold text-ink leading-tight">Junior Tseka</h1>
+            <p class="text-xs text-muted font-medium">Business Systems Analyst | Process Automation &amp; Simulation-Led SDLC</p>
+          </div>
+        </div>
+
+        <!-- Header Actions -->
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button onclick="startGuidedTour()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-tealsoft hover:bg-teal-100/80 border border-tealbrand/25 text-tealbrand text-xs font-bold transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Start Guided Tour
+          </button>
+          <button id="header-contact-btn" onclick="toggleContactModal(true)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-ink hover:bg-stone-800 text-white text-xs font-bold shadow-sm transition">
+            Contact Junior
+          </button>
+          <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-canvas border border-warmborder text-ink text-xs font-bold transition">
+            Print Summary
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE                                                        -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 pb-32">
+
+    <!-- 3 Switchable South African Client Scenarios -->
+    <section id="section-story-selector" class="no-print rounded-2xl p-1 transition">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1">
+        <div class="flex items-center gap-2">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-muted">Select a Client Scenario</h2>
+          <span class="try-badge px-2 py-0.5 rounded-full bg-ambersoft border border-amberbrand/30 text-amberbrand text-[10px] font-bold">Click any company</span>
+        </div>
+        <span class="text-xs text-muted hidden sm:inline">All 5 SDLC stages and simulations adapt live</span>
+      </div>
+      <div id="story-selector-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+    </section>
+
+    <!-- 5-Stage Simulation-Led SDLC Stepper -->
+    <section class="no-print editorial-card rounded-2xl p-3 sm:p-4">
+      <div id="stage-stepper" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2"></div>
+    </section>
+
+    <!-- Active Stage Content -->
+    <section id="stage-workspace" class="stage-enter"></section>
+
+    <!-- Bottom Stage Navigation -->
+    <section class="no-print flex items-center justify-between pt-2">
+      <button id="btn-prev" onclick="stepStage(-1)" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-warmborder text-ink hover:bg-canvas text-xs sm:text-sm font-semibold shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
+        &larr; Previous Stage
+      </button>
+      <div id="stage-counter-label" class="text-xs font-semibold text-muted">Stage 1 of 5</div>
+      <button id="btn-next" onclick="stepStage(1)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-tealbrand hover:bg-[#0B5D56] text-white text-xs sm:text-sm font-semibold shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
+        Next Stage &rarr;
+      </button>
+    </section>
+
+  </main>
+
+  <!-- Clean Footer -->
+  <footer class="no-print border-t border-warmborder bg-white py-5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
+      <div><strong class="text-ink">Junior Tseka</strong> | Business Systems Analyst | Pretoria, Gauteng</div>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button onclick="copyText('064 661 2346', 'Phone number copied!')" class="hover:text-tealbrand font-medium transition">064 661 2346</button>
+        <span>&bull;</span>
+        <button onclick="copyText('tsekajnr@outlook.com', 'Email copied!')" class="hover:text-tealbrand font-medium transition">tsekajnr@outlook.com</button>
+        <span>&bull;</span>
+        <a href="https://linkedin.com/in/junior-tseka" target="_blank" rel="noopener noreferrer" class="hover:text-tealbrand font-medium transition">LinkedIn</a>
+        <span>&bull;</span>
+        <a href="https://juniortseka.northernbatch.co.za" target="_blank" rel="noopener noreferrer" class="hover:text-tealbrand font-medium transition">Portfolio</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING 6-STEP GUIDED TOUR BAR (PINNED AT BOTTOM WHEN ACTIVE)        -->
+  <!-- ===================================================================== -->
+  <div id="guided-tour-bar" class="hidden no-print fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-3xl bg-ink text-white rounded-2xl shadow-2xl border border-white/15 p-4 stage-enter">
+    <div class="flex items-start gap-3.5">
+      <img class="junior-avatar w-10 h-10 rounded-full object-cover border-2 border-teal-400 shrink-0 mt-0.5" alt="Junior Tseka" />
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="tour-step-badge" class="px-2 py-0.5 rounded-full bg-tealbrand text-white text-[10px] font-extrabold uppercase tracking-wider shrink-0">Step 1 of 6</span>
+            <span id="tour-step-title" class="text-xs font-bold text-teal-200 truncate">Story &amp; As-Is Bottleneck</span>
+          </div>
+          <button onclick="exitGuidedTour()" class="text-[11px] font-semibold text-stone-300 hover:text-white transition shrink-0">Exit Tour &times;</button>
+        </div>
+        <p id="tour-step-note" class="text-xs sm:text-sm text-stone-100 leading-relaxed mb-3"></p>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="w-full sm:w-44 h-1.5 bg-white/15 rounded-full overflow-hidden">
+            <div id="tour-progress-fill" class="h-full bg-teal-400 rounded-full transition-all duration-300" style="width: 16%"></div>
+          </div>
+          <div class="flex items-center justify-end gap-2">
+            <button id="tour-btn-back" onclick="moveTour(-1)" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition disabled:opacity-35">Back</button>
+            <button id="tour-btn-next" onclick="moveTour(1)" class="px-4 py-1.5 rounded-lg bg-tealbrand hover:bg-teal-600 text-white text-xs font-bold transition">Next Step &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // JUNIOR TSEKA PORTRAIT AVATAR (EXACT DATA URI + LOCAL HD UPLOAD OPTION)
+    // =========================================================================
+    const JUNIOR_DEFAULT_AVATAR = "data:image/png;base64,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";
+
+    function getActiveAvatar() {
+      return localStorage.getItem('junior_tseka_hd_avatar') || JUNIOR_DEFAULT_AVATAR;
+    }
+
+    function applyAvatars() {
+      const src = getActiveAvatar();
+      document.querySelectorAll('.junior-avatar').forEach(img => { img.src = src; });
+    }
+
+    function handleAvatarSwap(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          localStorage.setItem('junior_tseka_hd_avatar', e.target.result);
+          applyAvatars();
+          showToast('HD portrait updated locally in your browser.');
+        } catch (err) {
+          showToast('Image is too large for browser storage. Please choose a smaller file.');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // =========================================================================
+    // 3 REALISTIC SOUTH AFRICAN CLIENT SCENARIOS
+    // =========================================================================
+    const STORIES = {
+      ubuntu: {
+        id: 'ubuntu',
+        company: 'Ubuntu Shield Life',
+        sector: 'Life Insurance',
+        stakeholder: 'Lerato Mokoena',
+        initials: 'LM',
+        role: 'Head of Digital Acquisition',
+        timeline: '4 Weeks (20 Working Days)',
+        goalShort: 'Fix high WhatsApp onboarding drop-offs so customers finish sign-ups smoothly.',
+        iconSvg: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`,
+        stage1: {
+          who: 'Ubuntu Shield Life, a growing South African direct life insurer acquiring leads through Click-to-WhatsApp campaigns.',
+          achieve: 'Fix high WhatsApp onboarding drop-offs (52% silent timeouts, confusing eligibility messages and bad input handling) so customers finish sign-ups smoothly.',
+          today: 'Over half of applicants disappear mid-chat. Tapping "No" still forces signup, sending a photo saves the filename as the customer name and there is no Sesotho option.',
+          outcome: 'Cut silent timeouts below 25%, eliminate bad CRM name records and lift completed WhatsApp sign-ups.',
+          asIsNodes: [
+            { label: 'Click-to-WhatsApp Ad', sub: 'Lead opens chat', bottleneck: false },
+            { label: 'Confusing Eligibility Step', sub: 'No progress indicator', bottleneck: false },
+            { label: 'Bad Input & Silent Timeouts', sub: '52% drop-off + .jpg bug', bottleneck: true },
+            { label: 'Lost Lead / Manual Rescue', sub: 'Costly call-centre follow-up', bottleneck: false }
+          ],
+          schedule: [
+            { day: 'Day 1', task: 'Meet Lerato Mokoena and audit 400+ WhatsApp chat transcripts to spot exact drop-off steps.' },
+            { day: 'Day 2', task: 'Map the As-Is customer journey and run root-cause analysis on silent timeouts and bad inputs.' },
+            { day: 'Day 3', task: 'Align with Operations on quick-win configuration settings versus true engineering code.' }
+          ],
+          juniorTake: 'Before I write a long document or disturb developers, I spend Days 1 to 3 sitting with real chat transcripts and mapping the As-Is reality. When Lerato and I agree on the exact bottleneck first, everything after that moves fast.'
+        },
+        stage2: {
+          toggles: [
+            { id: 'u1', label: 'Fix "No" consent exit rule in flow settings', desc: 'Closes the chat politely instead of forcing applicants into the Name prompt.', hours: 3, impact: 12, active: true },
+            { id: 'u2', label: 'Enable 30-minute gentle inactivity reminder', desc: 'Recovers distracted applicants while respecting quiet hours.', hours: 3, impact: 18, active: true },
+            { id: 'u3', label: 'Activate plain English & Sesotho greeting copy', desc: 'Lets applicants choose their comfortable language upfront.', hours: 3, impact: 14, active: true }
+          ],
+          codeNeeded: 'Custom MIME-type photo rejection, smart full-name splitting and masked SA ID CRM sync still require engineering code in Sprint.',
+          juniorTake: 'With an IT background, I always check what can be solved through platform configuration first. Fixing three friction points in Days 4 and 5 saves developer hours and gives Lerato immediate relief while we prototype the deeper fix.'
+        },
+        stage3: {
+          managerNote: 'Great flow Junior. Keep the "Step 2 of 4" progress header clear and make sure the photo-upload edge case is easy for Lerato to click.',
+          clientNote: 'Testing the Sesotho switch and the photo-upload fix right on a phone screen makes this an easy yes. Approved to lock the specs!',
+          juniorTake: 'Traditional BA projects hand stakeholders a 20-page Word document and hope everyone pictures the same thing. I build a clickable simulation in Week 2 so Lerato can tap buttons, test edge cases and approve the real experience before coding starts.'
+        },
+        stage4: {
+          toBeNodes: [
+            { label: 'EN / Sesotho Welcome', sub: 'Clear 4-step journey', improved: true },
+            { label: 'Clean Consent & Age Check', sub: 'Polite exit if "No"', improved: true },
+            { label: 'Smart Input Validation', sub: 'Rejects .jpg + masks ID', improved: true },
+            { label: 'Instant CRM Policy Sync', sub: 'Clean data + 30m nudge', improved: true }
+          ],
+          frs: [
+            'FR1: Support English and Sesotho language switching from the opening prompt.',
+            'FR2: Display a clear step progress indicator ("Step 2 of 4") across the sign-up journey.',
+            'FR3: Reject image attachments on text prompts with a friendly retry message.',
+            'FR4: Respect "No" selection by closing the session cleanly without capturing personal details.'
+          ],
+          nfrs: [
+            'NFR1: Mask middle digits of SA ID numbers on confirmation summaries for POPIA compliance.',
+            'NFR2: CRM webhook sync must complete in under 2 seconds with automatic retry on timeout.',
+            'NFR3: Quiet-hours reminder logic must never send messages between 20:00 and 07:00 SAST.'
+          ],
+          capacity: 40,
+          baseCommitted: 22,
+          backlog: [
+            { id: 'UB-101', title: 'MIME-type photo rejection & smart name-split validation', pts: 6, moscow: 'Must Have', inCurrent: true },
+            { id: 'UB-102', title: '4-step progress indicator & POPIA masked ID summary', pts: 5, moscow: 'Must Have', inCurrent: true },
+            { id: 'UB-103', title: 'Sesotho locale toggle & 30-min quiet-hours reminder', pts: 5, moscow: 'Should Have', inCurrent: true },
+            { id: 'UB-104', title: 'Executive weekly conversion PDF report styling', pts: 6, moscow: 'Could Have', inCurrent: false }
+          ],
+          juniorTake: 'Because Lerato already clicked through and approved the simulation in Stage 3, writing the formal To-Be flow and FR/NFR specs in Days 10 to 13 is lean, accurate and free of guesswork.'
+        },
+        stage5: {
+          devStory: {
+            asA: 'South African life cover applicant on WhatsApp',
+            iWant: 'a clear 4-step sign-up in English or Sesotho that handles mistakes politely',
+            soThat: 'I can complete my cover application smoothly without hitting loops or timeouts'
+          },
+          gherkin: `Feature: WhatsApp Onboarding Validation & Consent\n\n  Scenario: Applicant sends a photo instead of typing their name\n    Given the applicant is on Step 2 of 4 (Full Name)\n    When they send an image attachment "IMG_204983.jpg"\n    Then the bot politely asks them to type their name in text\n    And does not save the filename to the CRM\n\n  Scenario: Applicant declines cover on welcome\n    Given the applicant opens the Ubuntu Shield WhatsApp chat\n    When they type "No"\n    Then the bot closes the session politely without asking for personal details`,
+          mapping: `{
+  "wa_full_name": "crm_first_name + crm_last_name (reject media MIME)",
+  "sa_id_number": "policy_id_masked (13-digit check, mask middle 5)",
+  "comms_locale": "EN | ST (default EN)",
+  "consent_flag": "boolean (true required before CRM write)"
+}`,
+          devQuote: 'Receiving a client-approved WhatsApp simulation alongside clear Gherkin criteria and JSON mappings cut our clarification meetings in half. We built it right the first time.',
+          runbook: {
+            safeToggles: [
+              'Inactivity Reminder Timer: Admin > Flows > Reminders (adjust minutes or toggle ON/OFF).',
+              'English & Sesotho Copy: Admin > Locales > EN_ZA / ST_ZA (editable without code).',
+              'Quiet Hours Window: Admin > Schedules > SAST Quiet Hours (20:00 to 07:00).'
+            ],
+            escalateWhen: 'Escalate to Software Engineering only if image MIME rejection fails, SA ID masking breaks or CRM webhooks return HTTP 500/503 errors.'
+          },
+          specialistQuote: 'Having a plain-English configuration runbook lets my operations team update Sesotho wording and reminder timers in five minutes without waiting for a developer sprint.',
+          uatCases: [
+            { id: 'UAT-01', text: 'Switch welcome flow between English and Sesotho.', passed: true },
+            { id: 'UAT-02', text: 'Type "No" on welcome and confirm session closes politely.', passed: true },
+            { id: 'UAT-03', text: 'Send .jpg photo on Name step and verify friendly text retry.', passed: true },
+            { id: 'UAT-04', text: 'Confirm SA ID middle digits are masked on Step 3 summary.', passed: false },
+            { id: 'UAT-05', text: 'Verify 30-min reminder respects SAST quiet hours.', passed: false }
+          ]
+        }
+      },
+
+      veld: {
+        id: 'veld',
+        company: 'Veld & Rand Financial Services',
+        sector: 'Wealth & Compliance',
+        stakeholder: 'Pieter van der Merwe',
+        initials: 'PM',
+        role: 'Compliance & Client Operations Director',
+        timeline: '3 Weeks (MVP Sprint 14, Full Portal Sprint 15)',
+        goalShort: 'Deliver an urgent FSCA/POPIA consent update on Day 6 without breaking sprint velocity.',
+        iconSvg: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>`,
+        stage1: {
+          who: 'Veld & Rand Financial Services, a Sandton wealth and compliance group managing retail and institutional client portals.',
+          achieve: 'Deliver an urgent FSCA/POPIA consent and beneficiary verification update landing on Day 6 of a packed 2-week sprint without breaking engineering velocity.',
+          today: 'Sprint 14 is already packed with committed work. Cramming a full self-service compliance portal into the remaining 4 days risks regression bugs on month-end billing.',
+          outcome: 'Ship a legally compliant Fast MVP in Sprint 14 (0 days slip) and deliver the Full Self-Service Portal cleanly in Sprint 15.',
+          asIsNodes: [
+            { label: 'Day 6 FSCA Circular', sub: 'Urgent compliance update', bottleneck: false },
+            { label: 'Packed Sprint 14', sub: '34/40 pts already committed', bottleneck: false },
+            { label: 'Unfiltered Full Portal Push', sub: 'Overloads devs & QA risk', bottleneck: true },
+            { label: 'Month-End Release Risk', sub: 'High operational exposure', bottleneck: false }
+          ],
+          schedule: [
+            { day: 'Day 1', task: 'Meet Pieter van der Merwe and Legal to separate mandatory month-end consent from Phase 2 features.' },
+            { day: 'Day 2', task: 'Map Sprint 14 capacity impact and identify reusable portal CMS banner components.' },
+            { day: 'Day 3', task: 'Prepare the Fast MVP (Sprint 14) versus Full Portal (Sprint 15) comparison for sign-off.' }
+          ],
+          juniorTake: 'When an urgent compliance request lands on Day 6 of a sprint, saying a blunt "no" hurts trust, while saying "yes to everything" breaks production. My job is to find the safe, compliant middle ground.'
+        },
+        stage2: {
+          toggles: [
+            { id: 'v1', label: 'Enable existing portal compliance banner', desc: 'Reuses verified UI component with zero frontend coding.', hours: 5, impact: 20, active: true },
+            { id: 'v2', label: 'Publish approved FSCA/POPIA wording in CMS', desc: 'Lets Compliance edit legal copy directly in settings.', hours: 2, impact: 10, active: true },
+            { id: 'v3', label: 'Activate automated SMS consent receipt', desc: 'Uses existing notification template for instant policyholder proof.', hours: 3, impact: 15, active: true }
+          ],
+          codeNeeded: 'Writing the immutable beneficiary verification and SAST timestamp audit-log endpoint requires a focused 5-point backend sprint build.',
+          juniorTake: 'By reusing the portal CMS banner and SMS template via configuration, we cut the Sprint 14 developer effort down to one clean 5-point MVP.'
+        },
+        stage3: {
+          managerNote: 'Smart split Junior. Make sure Pieter can switch between Sprint 14 Fast MVP and Sprint 15 Full Portal live so he sees his full vision is still protected.',
+          clientNote: 'Comparing both versions side by side makes the trade-off crystal clear. Let us ship the Sprint 14 Fast MVP now and build the Full Self-Service Portal in Sprint 15.',
+          juniorTake: 'Showing a clickable preview of the Fast MVP alongside the Sprint 15 Full Portal turns a tense mid-sprint scope negotiation into a calm, collaborative sign-off.'
+        },
+        stage4: {
+          toBeNodes: [
+            { label: 'Portal Login Banner', sub: 'Controlled via CMS', improved: true },
+            { label: 'Sprint 14 Fast MVP', sub: 'POPIA tick + audit log', improved: true },
+            { label: 'Zero Sprint Slip', sub: 'Full QA buffer protected', improved: true },
+            { label: 'Sprint 15 Full Portal', sub: 'Self-service & bulk export', improved: true }
+          ],
+          frs: [
+            'FR1: Require POPIA consent tick and beneficiary name before enabling Verify & Log Audit Trail.',
+            'FR2: Write policy reference, beneficiary name and SAST server timestamp to an append-only audit table.',
+            'FR3: Display an immediate on-screen verification receipt after submission.',
+            'FR4: Schedule multi-beneficiary editing and FSCA bulk CSV exports cleanly for Sprint 15.'
+          ],
+          nfrs: [
+            'NFR1: Audit records must be immutable for 5-year FSCA regulatory retention.',
+            'NFR2: Zero-downtime deployment so month-end billing batches remain unaffected.',
+            'NFR3: CMS legal copy updates must reflect live within 60 seconds.'
+          ],
+          capacity: 40,
+          baseCommitted: 28,
+          backlog: [
+            { id: 'VR-201', title: 'Sprint 14 Fast MVP: POPIA Consent & Audit Timestamp API', pts: 5, moscow: 'Must Have', inCurrent: true },
+            { id: 'VR-202', title: 'Committed Month-End Billing Validation Patch', pts: 5, moscow: 'Must Have', inCurrent: true },
+            { id: 'VR-203', title: 'Sprint 15 Full Self-Service Beneficiary Dashboard', pts: 8, moscow: 'Should Have', inCurrent: false },
+            { id: 'VR-204', title: 'Legacy Statement Font Refresh', pts: 4, moscow: 'Could Have', inCurrent: false }
+          ],
+          juniorTake: 'Interactive scope trade-offs keep everyone honest about capacity. Pieter sees exactly how deferring the 8-point dashboard to Sprint 15 protects both his deadline and our QA buffer.'
+        },
+        stage5: {
+          devStory: {
+            asA: 'Veld & Rand policyholder',
+            iWant: 'to confirm my POPIA consent and verify my beneficiary name on the portal',
+            soThat: 'my policy stays FSCA compliant with an immutable timestamped audit record'
+          },
+          gherkin: `Feature: FSCA & POPIA Beneficiary Verification MVP\n\n  Scenario: Policyholder verifies beneficiary and consents\n    Given the policyholder is logged into the Veld & Rand portal\n    When they tick POPIA consent, enter a beneficiary name and click "Verify & Log Audit Trail"\n    Then an immutable audit record is stored with a SAST timestamp\n    And a verification confirmation appears on screen`,
+          mapping: `{
+  "policy_ref": "audit_policy_no (format VR-XXXXXX)",
+  "beneficiary_name": "string (min 2 chars, sanitised)",
+  "popia_consent": "boolean (must be true)",
+  "verified_ts_sast": "ISO-8601 server timestamp (append-only)"
+}`,
+          devQuote: 'Splitting the 5-point MVP from the Sprint 15 dashboard saved our sprint. The prototype and field mapping were crystal clear so we shipped with zero regressions.',
+          runbook: {
+            safeToggles: [
+              'Compliance Banner: Portal Admin > Banners > FSCA_2026 (toggle ON/OFF).',
+              'Legal Disclosure Copy: Portal CMS > POPIA Text (update anytime without dev).',
+              'SMS Receipt Template: Comms Settings > Beneficiary_Verified_SMS.'
+            ],
+            escalateWhen: 'Escalate to Software Engineering only if Verify & Log Audit Trail returns an API error or fails to write a SAST timestamp.'
+          },
+          specialistQuote: 'Whenever Legal tweaks a sentence in the POPIA disclosure, I can publish it in the CMS in two minutes without logging a developer ticket.',
+          uatCases: [
+            { id: 'UAT-01', text: 'Verify button blocks submission when POPIA consent is unticked.', passed: true },
+            { id: 'UAT-02', text: 'Verify button blocks submission when beneficiary name is empty.', passed: true },
+            { id: 'UAT-03', text: 'Submit valid details and confirm SAST timestamp logs cleanly.', passed: true },
+            { id: 'UAT-04', text: 'Edit legal copy in CMS and confirm live update without deploy.', passed: false },
+            { id: 'UAT-05', text: 'Run month-end billing regression check with zero failures.', passed: false }
+          ]
+        }
+      },
+
+      karoo: {
+        id: 'karoo',
+        company: 'Karoo Health & Dental Group',
+        sector: 'Multi-Clinic Healthcare',
+        stakeholder: 'Dr. Thabo Ndlovu',
+        initials: 'TN',
+        role: 'Managing Partner',
+        timeline: '4 Weeks (20 Working Days)',
+        goalShort: 'Stop losing after-hours patient bookings across 3 branches and eliminate manual screenshot handoffs.',
+        iconSvg: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>`,
+        stage1: {
+          who: 'Karoo Health & Dental Group, a multi-clinic practice operating 3 busy branches across Pretoria, Centurion and Cape Town.',
+          achieve: 'Stop losing after-hours patient bookings across 3 branches and eliminate manual screenshot-and-forward WhatsApp handoffs by receptionists.',
+          today: 'Front desks close at 17:00. After-hours enquiries hit a dead end and staff manually screenshot WhatsApp chats to forward between branches, forcing patients to repeat details.',
+          outcome: 'Capture 90%+ of after-hours bookings automatically and enable seamless same-thread human takeover.',
+          asIsNodes: [
+            { label: 'Patient Messages at 19:45', sub: 'Clinic closed at 17:00', bottleneck: false },
+            { label: 'No After-Hours Capture', sub: 'Patient books elsewhere', bottleneck: true },
+            { label: 'Manual Screenshot Handoff', sub: 'Forwarded across 3 branches', bottleneck: false },
+            { label: 'Patient Repeats Details', sub: 'Slow morning callback', bottleneck: false }
+          ],
+          schedule: [
+            { day: 'Day 1', task: 'Shadow receptionists across all 3 branches to observe real WhatsApp handoff friction.' },
+            { day: 'Day 2', task: 'Map the As-Is after-hours drop-off and manual screenshot forwarding workflow.' },
+            { day: 'Day 3', task: 'Design branch routing tags and same-thread bot/human takeover rules with Dr. Ndlovu.' }
+          ],
+          juniorTake: 'Shadowing receptionists showed me they do not want a rigid bot that annoys patients. They want a helpful assistant that captures after-hours bookings and lets a human jump in smoothly when needed.'
+        },
+        stage2: {
+          toggles: [
+            { id: 'k1', label: 'Enable after-hours self-service booking menu', desc: 'Captures branch choice and preferred slot automatically after 17:00.', hours: 4, impact: 24, active: true },
+            { id: 'k2', label: 'Turn on 3-branch routing tags (PTA / CEN / CPT)', desc: 'Routes enquiries directly to the right reception queue.', hours: 3, impact: 16, active: true },
+            { id: 'k3', label: 'Activate urgent toothache priority keyword rule', desc: 'Flags pain emergencies for first-thing 07:30 callbacks.', hours: 3, impact: 12, active: true }
+          ],
+          codeNeeded: 'Building the stateful same-thread "Jump In (Pause Bot)" and "Hand Back to Bot" console control requires engineering sprint work.',
+          juniorTake: 'Turning on the after-hours menu and branch routing tags in Days 4 and 5 stops weekend lead loss immediately while developers build the live Jump-In console.'
+        },
+        stage3: {
+          managerNote: 'The dual-screen Patient Phone and Receptionist Console view is brilliant Junior. Dr. Ndlovu will see immediately how pausing the bot prevents double replies.',
+          clientNote: 'Testing the Jump In button live convinced all three branch managers on the spot. Approved to lock the specs and start building!',
+          juniorTake: 'Explaining a same-thread human takeover on a static diagram is tough. Putting the Patient Phone and Receptionist Console side by side lets Dr. Ndlovu test it live in 30 seconds.'
+        },
+        stage4: {
+          toBeNodes: [
+            { label: '24/7 WhatsApp Capture', sub: 'Logs branch & time slot', improved: true },
+            { label: 'Auto 3-Branch Routing', sub: 'Zero manual screenshots', improved: true },
+            { label: 'Live "Jump In" Takeover', sub: 'Pauses bot on same thread', improved: true },
+            { label: 'Hand Back & Confirm', sub: 'Bot sends booking receipt', improved: true }
+          ],
+          frs: [
+            'FR1: Capture branch selection (PTA, CEN or CPT) and preferred time slot automatically after hours.',
+            'FR2: Display full patient context on the receptionist console without manual screenshots.',
+            'FR3: Allow receptionists to click "Jump In (Pause Bot)" to reply on the same WhatsApp thread.',
+            'FR4: Allow receptionists to click "Hand Back to Bot" to complete automated booking confirmation.'
+          ],
+          nfrs: [
+            'NFR1: Thread ownership state change (Bot vs Human) must sync in under 500 ms.',
+            'NFR2: Encrypt all patient health enquiries in transit and at rest per POPIA.',
+            'NFR3: Support 3 concurrent branch queues on one verified WhatsApp Business number.'
+          ],
+          capacity: 40,
+          baseCommitted: 22,
+          backlog: [
+            { id: 'KH-301', title: 'Same-thread "Jump In" & "Hand Back" state API', pts: 8, moscow: 'Must Have', inCurrent: true },
+            { id: 'KH-302', title: 'After-hours 3-branch capture & queue routing', pts: 5, moscow: 'Must Have', inCurrent: true },
+            { id: 'KH-303', title: 'Urgent toothache priority callback alert', pts: 4, moscow: 'Should Have', inCurrent: true },
+            { id: 'KH-304', title: 'Real-time third-party medical-aid benefit API', pts: 9, moscow: 'Could Have', inCurrent: false }
+          ],
+          juniorTake: 'Parking the heavy third-party medical-aid API for next sprint keeps our core hybrid WhatsApp console safely inside 39/40 points with a healthy QA buffer.'
+        },
+        stage5: {
+          devStory: {
+            asA: 'Karoo Health branch receptionist',
+            iWant: 'to pause the WhatsApp bot, answer a patient question on the same thread and hand control back',
+            soThat: 'patients never repeat themselves and bookings confirm automatically'
+          },
+          gherkin: `Feature: Hybrid Patient-to-Receptionist WhatsApp Takeover\n\n  Scenario: Receptionist pauses bot to answer medical-aid question\n    Given a patient has sent an after-hours booking request\n    When the receptionist clicks "Jump In (Pause Bot)"\n    Then automated bot replies pause immediately on that thread\n    And the receptionist reply appears in the same patient chat`,
+          mapping: `{
+  "patient_msisdn": "E.164 (+27XXXXXXXXX)",
+  "branch_code": "PTA | CEN | CPT",
+  "thread_owner": "BOT_ACTIVE | HUMAN_ACTIVE",
+  "priority_flag": "STANDARD | URGENT_PAIN"
+}`,
+          devQuote: 'The dual-screen simulation showed us the exact Bot Active versus Human Active state transitions. Zero ambiguity during sprint build.',
+          runbook: {
+            safeToggles: [
+              'Branch Operating Hours: Settings > Branches > Business Hours (update for public holidays).',
+              'Emergency Keywords: Settings > Routing > Priority Words (add or remove anytime).',
+              'After-Hours Welcome Copy: Settings > Flows > Evening Greeting.'
+            ],
+            escalateWhen: 'Escalate to Software Engineering only if the bot keeps replying while thread status shows Human Active.'
+          },
+          specialistQuote: 'No more screenshotting WhatsApp chats between branches. We can update holiday hours and emergency keywords ourselves in minutes.',
+          uatCases: [
+            { id: 'UAT-01', text: 'Send after-hours booking request and confirm branch + slot logged.', passed: true },
+            { id: 'UAT-02', text: 'Verify full patient context appears on receptionist console.', passed: true },
+            { id: 'UAT-03', text: 'Click "Jump In (Pause Bot)" and confirm bot stops replying.', passed: true },
+            { id: 'UAT-04', text: 'Send human reply and confirm it lands in the same patient thread.', passed: false },
+            { id: 'UAT-05', text: 'Click "Hand Back to Bot" and confirm automated booking receipt.', passed: false }
+          ]
+        }
+      }
+    };
+
+    // =========================================================================
+    // 6-STEP GUIDED TOUR CONFIGURATION
+    // =========================================================================
+    const TOUR_STEPS = [
+      {
+        title: 'Story & As-Is Bottleneck',
+        stage: 1,
+        targetId: 'card-asis-flow',
+        note: 'Start here: each realistic South African scenario states the client goal, current pain and realistic timeline in plain English, backed by an As-Is flow diagram pinpointing the exact bottleneck.'
+      },
+      {
+        title: 'Configuration-First Quick Wins',
+        stage: 2,
+        targetId: 'card-config-toggles',
+        note: 'With an IT background, I check what system configuration can solve immediately before pulling developers off a sprint. Try toggling a setting to watch Developer Hours Saved update live.'
+      },
+      {
+        title: 'Live Clickable Simulation Built for Client',
+        stage: 3,
+        targetId: 'card-live-simulation',
+        note: 'My signature stage: instead of asking stakeholders to imagine a 20-page document, I build a working simulation first. Try clicking inside the preview right now and then approve the simulation.'
+      },
+      {
+        title: 'To-Be Flow, Docs & Mid-Sprint Scope Negotiation',
+        stage: 4,
+        targetId: 'card-scope-negotiator',
+        note: 'Once the simulation is approved, I lock the To-Be flow and concise FR/NFR specs. Try checking or unchecking backlog items below to see how I manage sprint capacity and stakeholder alignment.'
+      },
+      {
+        title: 'Developer & Specialist Handover + UAT',
+        stage: 5,
+        targetId: 'card-sdlc-handover',
+        note: 'Everyone gets what they need: editable User Stories and Gherkin criteria for developers, self-service configuration runbooks for client specialists and an interactive UAT sign-off checklist.'
+      },
+      {
+        title: 'Try Another Company or Contact Junior',
+        stage: 1,
+        targetId: 'section-story-selector',
+        note: 'That is the full 2-minute tour! Switch to Veld & Rand Financial Services or Karoo Health above to test their live simulations, or click Contact Junior in the top bar anytime.'
+      }
+    ];
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    let currentStoryId = 'ubuntu';
+    let currentStage = 1;
+    let activeHandoverTab = 'dev';
+    let tourActive = false;
+    let tourStepIndex = 0;
+
+    const simReviewStep = { ubuntu: 1, veld: 1, karoo: 1 };
+    const simApprovedAt = { ubuntu: null, veld: null, karoo: null };
+
+    // Stage 3 Simulation States
+    let simUbuntu = {
+      lang: 'en',
+      stepLabel: 'Step 1 of 4',
+      messages: [],
+      note: 'Tap any quick reply button below the phone to test English/Sesotho, age eligibility or edge-case validation.'
+    };
+    let simVeld = {
+      mode: 'mvp', // 'mvp' | 'full'
+      popiaChecked: false,
+      beneficiaryName: 'Thandiwe Nkosi',
+      auditLogs: ['15 Dec 08:15 SAST | Policy VR-884102 | POPIA Consent & Beneficiary Verified']
+    };
+    let simKaroo = {
+      owner: 'bot', // 'bot' | 'human'
+      patientContext: 'Waiting for patient message...',
+      messages: [
+        { from: 'bot', text: 'Welcome to Karoo Health & Dental! Tap below to send an after-hours booking request.' }
+      ]
+    };
+
+    // =========================================================================
+    // WELCOME MODAL, CONTACT MODAL & GUIDED TOUR
+    // =========================================================================
+    function closeWelcomeModal() {
+      document.getElementById('welcome-modal').classList.add('hidden');
+    }
+
+    function startGuidedTourFromModal() {
+      closeWelcomeModal();
+      startGuidedTour();
+    }
+
+    function startGuidedTour() {
+      tourActive = true;
+      tourStepIndex = 0;
+      document.getElementById('guided-tour-bar').classList.remove('hidden');
+      applyTourStep();
+    }
+
+    function exitGuidedTour() {
+      tourActive = false;
+      document.getElementById('guided-tour-bar').classList.add('hidden');
+      clearSpotlights();
+    }
+
+    function moveTour(delta) {
+      const next = tourStepIndex + delta;
+      if (next < 0) return;
+      if (next >= TOUR_STEPS.length) {
+        exitGuidedTour();
+        showToast('Guided tour complete! Feel free to switch companies or contact Junior.');
+        return;
+      }
+      tourStepIndex = next;
+      applyTourStep();
+    }
+
+    function clearSpotlights() {
+      document.querySelectorAll('.tour-spotlight').forEach(el => el.classList.remove('tour-spotlight'));
+    }
+
+    function applyTourStep() {
+      const step = TOUR_STEPS[tourStepIndex];
+      if (currentStage !== step.stage) {
+        currentStage = step.stage;
+        renderAll();
+      }
+      document.getElementById('tour-step-badge').textContent = `Step ${tourStepIndex + 1} of ${TOUR_STEPS.length}`;
+      document.getElementById('tour-step-title').textContent = step.title;
+      document.getElementById('tour-step-note').textContent = step.note;
+      document.getElementById('tour-progress-fill').style.width = `${Math.round(((tourStepIndex + 1) / TOUR_STEPS.length) * 100)}%`;
+      document.getElementById('tour-btn-back').disabled = tourStepIndex === 0;
+      document.getElementById('tour-btn-next').textContent = tourStepIndex === TOUR_STEPS.length - 1 ? 'Finish Tour ✓' : 'Next Step →';
+
+      clearSpotlights();
+      setTimeout(() => {
+        const target = document.getElementById(step.targetId);
+        if (target) {
+          target.classList.add('tour-spotlight');
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 70);
+    }
+
+    function toggleContactModal(show) {
+      document.getElementById('contact-modal').classList.toggle('hidden', !show);
+    }
+
+    // =========================================================================
+    // NAVIGATION & SHARED UI COMPONENTS
+    // =========================================================================
+    function selectStory(id) {
+      currentStoryId = id;
+      resetUbuntuSim();
+      renderAll();
+      if (tourActive) applyTourStep();
+    }
+
+    function selectStage(num) {
+      currentStage = num;
+      renderAll();
+      if (!tourActive) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function stepStage(delta) {
+      const next = currentStage + delta;
+      if (next >= 1 && next <= 5) selectStage(next);
+    }
+
+    function renderStorySelector() {
+      const grid = document.getElementById('story-selector-grid');
+      grid.innerHTML = Object.values(STORIES).map(s => {
+        const active = s.id === currentStoryId;
+        const approved = Boolean(simApprovedAt[s.id]);
+        return `
+          <button onclick="selectStory('${s.id}')" class="editorial-card editorial-card-hover text-left rounded-2xl p-4 ${active ? 'border-2 border-tealbrand ring-2 ring-tealbrand/15 bg-white' : 'bg-white/90'}">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl ${active ? 'bg-tealbrand text-white' : 'bg-tealsoft text-tealbrand'} flex items-center justify-center shrink-0">
+                  ${s.iconSvg}
+                </div>
+                <div>
+                  <div class="text-sm font-extrabold text-ink leading-tight">${s.company}</div>
+                  <div class="text-[11px] text-muted">${s.sector} &bull; ${s.timeline}</div>
+                </div>
+              </div>
+              ${approved ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-tealsoft text-tealbrand border border-tealbrand/20">Approved &check;</span>' : ''}
+            </div>
+            <p class="text-xs text-ink font-medium leading-snug mb-2.5">${s.goalShort}</p>
+            <div class="flex items-center gap-2 pt-2 border-t border-warmborder/70">
+              <span class="w-6 h-6 rounded-full bg-ambersoft text-amberbrand border border-amberbrand/25 text-[10px] font-extrabold flex items-center justify-center">${s.initials}</span>
+              <span class="text-[11px] text-muted"><strong class="text-ink">${s.stakeholder}</strong> (${s.role})</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderStageStepper() {
+      const steps = [
+        { num: 1, title: '1. Discovery & As-Is', time: 'Days 1-3', sdlc: 'Discovery & Analysis', sig: false },
+        { num: 2, title: '2. Config-First Wins', time: 'Days 4-5', sdlc: 'System Support & Feasibility', sig: false },
+        { num: 3, title: '3. Live Simulation', time: 'Week 2: Days 6-9', sdlc: 'Prototyping & Validation', sig: true },
+        { num: 4, title: '4. To-Be Docs & Scope', time: 'Week 2-3: Days 10-13', sdlc: 'Solution Design & Planning', sig: false },
+        { num: 5, title: '5. Handover & UAT', time: 'Week 3-4: Days 14-20', sdlc: 'Build, Testing & Go-Live', sig: false }
+      ];
+
+      document.getElementById('stage-stepper').innerHTML = steps.map(st => {
+        const isCurrent = st.num === currentStage;
+        let cls = '';
+        if (st.sig) {
+          cls = isCurrent
+            ? 'bg-amberbrand text-white shadow-md ring-2 ring-amberbrand/30'
+            : 'bg-ambersoft text-amberbrand border border-amberbrand/35 hover:bg-amber-100/70';
+        } else {
+          cls = isCurrent
+            ? 'bg-tealbrand text-white shadow-sm'
+            : 'bg-canvas text-muted hover:bg-[#F0EDE6] hover:text-ink border border-warmborder';
+        }
+        return `
+          <button onclick="selectStage(${st.num})" class="text-left rounded-xl p-2.5 transition ${cls}">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider mb-0.5 ${isCurrent ? 'text-white/90' : (st.sig ? 'text-amberbrand' : 'text-tealbrand')}">${st.time}</div>
+            <div class="text-xs font-extrabold leading-snug">${st.sig ? '&#9733; ' : ''}${st.title}</div>
+            <div class="text-[10px] mt-0.5 ${isCurrent ? 'text-white/85' : 'text-muted'}">SDLC: ${st.sdlc}</div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('btn-prev').disabled = currentStage === 1;
+      document.getElementById('btn-next').disabled = currentStage === 5;
+      document.getElementById('stage-counter-label').textContent = `Stage ${currentStage} of 5`;
+    }
+
+    function juniorTakeCard(text) {
+      return `
+        <div class="rounded-2xl bg-ambersoft border border-amberbrand/30 p-4 flex items-start gap-3.5">
+          <img class="junior-avatar w-11 h-11 rounded-full object-cover border-2 border-amberbrand shrink-0 mt-0.5" alt="Junior Tseka" />
+          <div>
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-amberbrand mb-1">Junior's Take</div>
+            <p class="text-xs sm:text-sm text-ink leading-relaxed">"${text}"</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFlowDiagram(nodes, mode) {
+      return `
+        <div class="flex flex-col md:flex-row items-stretch md:items-center gap-2.5 overflow-x-auto py-1">
+          ${nodes.map((n, idx) => {
+            let boxCls = 'bg-canvas border-warmborder text-ink';
+            let badge = '';
+            if (mode === 'asis' && n.bottleneck) {
+              boxCls = 'bg-red-50 border-red-300 text-red-900 ring-1 ring-red-200';
+              badge = '<span class="inline-block mb-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-red-600 text-white">Bottleneck</span>';
+            } else if (mode === 'tobe' && n.improved) {
+              boxCls = 'bg-tealsoft border-tealbrand/35 text-tealbrand ring-1 ring-tealbrand/15';
+              badge = '<span class="inline-block mb-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-tealbrand text-white">To-Be Improved</span>';
+            }
+            const arrow = idx < nodes.length - 1
+              ? `<div class="flex justify-center md:justify-start text-muted shrink-0">
+                   <svg class="w-5 h-5 rotate-90 md:rotate-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                 </div>`
+              : '';
+            return `
+              <div class="flex-1 min-w-[160px] rounded-xl border p-3 ${boxCls}">
+                ${badge}
+                <div class="text-xs font-extrabold leading-tight">${n.label}</div>
+                <div class="text-[11px] opacity-85 mt-0.5">${n.sub}</div>
+              </div>
+              ${arrow}
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function styleGherkin(raw) {
+      return raw
+        .replace(/^(Feature:)(.*)$/gm, '<span class="gh-ft">$1</span>$2')
+        .replace(/^(\s*)(Scenario:|Given|When|Then|And)(\s)/gm, '$1<span class="gh-kw">$2</span>$3')
+        .replace(/"([^"]+)"/g, '<span class="gh-str">"$1"</span>');
+    }
+
+    // =========================================================================
+    // STAGE 1: DISCOVERY & AS-IS REALITY (DAYS 1-3)
+    // =========================================================================
+    function buildStage1(s) {
+      const d = s.stage1;
+      return `
+        <div class="space-y-5">
+          <!-- Plain-English Story Card -->
+          <div class="editorial-card rounded-2xl p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-tealbrand mb-1">Who the Client Is</div>
+              <p class="text-xs text-ink leading-relaxed">${d.who}</p>
+            </div>
+            <div>
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-tealbrand mb-1">What They Want to Achieve</div>
+              <p class="text-xs text-ink leading-relaxed">${d.achieve}</p>
+            </div>
+            <div>
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-amberbrand mb-1">Where Things Stand Today</div>
+              <p class="text-xs text-ink leading-relaxed">${d.today}</p>
+            </div>
+            <div>
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-tealbrand mb-1">Target Outcome &amp; Timeline</div>
+              <p class="text-xs text-ink font-semibold leading-relaxed">${d.outcome}</p>
+              <div class="mt-2 inline-block px-2.5 py-1 rounded-lg bg-tealsoft text-tealbrand text-[11px] font-bold">${s.timeline}</div>
+            </div>
+          </div>
+
+          <!-- As-Is Flow Diagram + Day-by-Day Discovery Schedule -->
+          <div id="card-asis-flow" class="editorial-card rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-ink">Visual As-Is Process Flow &amp; Bottleneck Diagnosis</h3>
+                <p class="text-xs text-muted">Pinpointing where the current workflow breaks down before designing any fix.</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-canvas border border-warmborder text-[11px] font-bold text-ink">SDLC: Discovery &amp; Analysis</span>
+            </div>
+
+            ${renderFlowDiagram(d.asIsNodes, 'asis')}
+
+            <div class="pt-3 border-t border-warmborder">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-tealbrand mb-2.5">Realistic Day-by-Day Discovery Schedule</div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                ${d.schedule.map(item => `
+                  <div class="rounded-xl bg-canvas border border-warmborder p-3.5">
+                    <div class="text-xs font-extrabold text-tealbrand mb-1">${item.day}</div>
+                    <p class="text-xs text-ink leading-relaxed">${item.task}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          ${juniorTakeCard(d.juniorTake)}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // STAGE 2: CONFIGURATION-FIRST QUICK WINS (DAYS 4-5)
+    // =========================================================================
+    function buildStage2(s) {
+      const toggles = s.stage2.toggles;
+      const activeCount = toggles.filter(t => t.active).length;
+      const hoursSaved = toggles.filter(t => t.active).reduce((sum, t) => sum + t.hours, 0);
+      const impactPct = toggles.filter(t => t.active).reduce((sum, t) => sum + t.impact, 0);
+
+      return `
+        <div class="space-y-5">
+          <!-- Dynamic Triage Metrics -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="editorial-card rounded-2xl p-4">
+              <div class="text-[11px] font-bold uppercase text-muted">Developer Hours Saved</div>
+              <div class="text-2xl font-extrabold text-tealbrand mt-1">${hoursSaved} hrs</div>
+              <div class="text-[11px] text-muted mt-0.5">${activeCount} of 3 config quick wins active</div>
+            </div>
+            <div class="editorial-card rounded-2xl p-4">
+              <div class="text-[11px] font-bold uppercase text-muted">Estimated Quick-Win Impact</div>
+              <div class="text-2xl font-extrabold text-tealbrand mt-1">+${impactPct}%</div>
+              <div class="text-[11px] text-muted mt-0.5">Friction removed before coding starts</div>
+            </div>
+            <div class="editorial-card rounded-2xl p-4">
+              <div class="text-[11px] font-bold uppercase text-muted">Triage Verdict</div>
+              <div class="text-sm font-extrabold text-amberbrand mt-1">${activeCount > 0 ? 'Config First, Code Second' : 'All Items Queued for Dev'}</div>
+              <div class="text-[11px] text-muted mt-0.5">Protects sprint engineering velocity</div>
+            </div>
+          </div>
+
+          <!-- Interactive Configuration Tuner -->
+          <div id="card-config-toggles" class="editorial-card rounded-2xl p-5 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-extrabold text-ink">Interactive Configuration Tuner (${s.company})</h3>
+                  <span class="try-badge px-2 py-0.5 rounded-full bg-tealsoft border border-tealbrand/30 text-tealbrand text-[10px] font-bold">Try toggling a setting</span>
+                </div>
+                <p class="text-xs text-muted">Switch settings on or off to see what operations configuration solves immediately.</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-canvas border border-warmborder text-[11px] font-bold text-ink">SDLC: System Support &amp; Feasibility</span>
+            </div>
+
+            <div class="space-y-2.5">
+              ${toggles.map(t => `
+                <div onclick="toggleStage2Setting('${t.id}')" class="flex items-center justify-between gap-4 p-3.5 rounded-xl border cursor-pointer transition ${t.active ? 'bg-tealsoft border-tealbrand/30' : 'bg-canvas border-warmborder hover:bg-[#F2EFE8]'}">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs sm:text-sm font-bold text-ink">${t.label}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-tealbrand border border-tealbrand/20">Saves ${t.hours} Dev hrs</span>
+                    </div>
+                    <div class="text-xs text-muted mt-0.5">${t.desc}</div>
+                  </div>
+                  <div class="toggle-track ${t.active ? 'active' : ''}">
+                    <div class="toggle-thumb"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="rounded-xl bg-ambersoft border border-amberbrand/30 p-3.5 text-xs text-ink">
+              <strong class="text-amberbrand">What genuinely requires Engineering Code:</strong> ${s.stage2.codeNeeded}
+            </div>
+          </div>
+
+          ${juniorTakeCard(s.stage2.juniorTake)}
+        </div>
+      `;
+    }
+
+    function toggleStage2Setting(id) {
+      const t = STORIES[currentStoryId].stage2.toggles.find(x => x.id === id);
+      if (t) {
+        t.active = !t.active;
+        renderWorkspace();
+      }
+    }
+
+    // =========================================================================
+    // STAGE 3: LIVE SIMULATION BUILT FOR CLIENT (WEEK 2: DAYS 6-9)
+    // =========================================================================
+    function setReviewStep(step) {
+      simReviewStep[currentStoryId] = step;
+      renderWorkspace();
+    }
+
+    function advanceOrApproveSim() {
+      const cur = simReviewStep[currentStoryId];
+      if (cur < 3) {
+        simReviewStep[currentStoryId] = cur + 1;
+        renderWorkspace();
+        showToast(`Moved to Review Step ${cur + 1} of 3.`);
+      } else {
+        const now = new Date();
+        simApprovedAt[currentStoryId] = `Approved 15 Dec at ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} SAST`;
+        renderAll();
+        showToast(`Simulation approved by ${STORIES[currentStoryId].stakeholder}!`);
+      }
+    }
+
+    function buildStage3(s) {
+      const rStep = simReviewStep[s.id];
+      const approvedStamp = simApprovedAt[s.id];
+
+      let reviewNote = '';
+      if (rStep === 1) {
+        reviewNote = `<strong>1. Draft Simulation Built (Day 6):</strong> Clickable prototype built rapidly so stakeholders can test real journeys before coding starts.`;
+      } else if (rStep === 2) {
+        reviewNote = `<strong class="text-amberbrand">2. Internal Manager Walkthrough (Day 7):</strong> "${s.stage3.managerNote}"`;
+      } else {
+        reviewNote = `<strong class="text-tealbrand">3. Client Click-Through &amp; Sign-Off (Days 8-9):</strong> "${s.stage3.clientNote}"`;
+      }
+
+      let simHtml = '';
+      if (s.id === 'ubuntu') simHtml = buildUbuntuSim();
+      else if (s.id === 'veld') simHtml = buildVeldSim();
+      else simHtml = buildKarooSim();
+
+      return `
+        <div class="space-y-5">
+          <!-- Signature Stage Banner -->
+          <div class="rounded-2xl bg-amberbrand text-white p-5 shadow-md flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold uppercase tracking-wider mb-1">
+                &#9733; Signature Stage: Simulation-First Business Analysis (Week 2: Days 6-9)
+              </div>
+              <h2 class="text-base sm:text-lg font-extrabold">Live Simulation Built for Client Before Coding Starts</h2>
+              <p class="text-xs sm:text-sm text-white/90 mt-0.5">Let ${s.stakeholder} click through the exact To-Be experience to confirm requirements visually.</p>
+            </div>
+            <div class="flex flex-col items-start md:items-end gap-1 shrink-0">
+              <button onclick="advanceOrApproveSim()" class="px-4 py-2.5 rounded-xl font-extrabold text-xs shadow-sm transition ${approvedStamp ? 'bg-white text-tealbrand' : 'bg-ink hover:bg-stone-900 text-white'}">
+                ${approvedStamp ? 'Simulation Approved &check;' : (rStep < 3 ? 'Advance Review Step &rarr;' : 'Approve Simulation &check;')}
+              </button>
+              ${approvedStamp ? `<span class="text-[10px] font-mono text-white/90">${approvedStamp}</span>` : ''}
+            </div>
+          </div>
+
+          <!-- 3-Step Review Bar -->
+          <div class="editorial-card rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="setReviewStep(1)" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition ${rStep === 1 ? 'bg-tealbrand text-white' : 'bg-canvas text-muted border border-warmborder'}">
+                1. Draft Simulation Built
+              </button>
+              <button onclick="setReviewStep(2)" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition ${rStep === 2 ? 'bg-amberbrand text-white' : 'bg-canvas text-muted border border-warmborder'}">
+                2. Internal Manager Walkthrough
+              </button>
+              <button onclick="setReviewStep(3)" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition ${rStep === 3 ? 'bg-tealbrand text-white' : 'bg-canvas text-muted border border-warmborder'}">
+                3. Client Click-Through &amp; Sign-Off
+              </button>
+            </div>
+            <div class="rounded-xl bg-canvas border border-warmborder p-3.5 text-xs text-ink leading-relaxed">
+              ${reviewNote}
+            </div>
+          </div>
+
+          <!-- Interactive Simulation Container -->
+          <div id="card-live-simulation" class="rounded-2xl transition">
+            ${simHtml}
+          </div>
+
+          ${juniorTakeCard(s.stage3.juniorTake)}
+        </div>
+      `;
+    }
+
+    // --- Simulation 1: Ubuntu Shield Life (WhatsApp Smartphone) ---
+    function resetUbuntuSim() {
+      simUbuntu.stepLabel = 'Step 1 of 4';
+      const welcome = simUbuntu.lang === 'en'
+        ? 'Hi! Welcome to Ubuntu Shield Life (Step 1 of 4). How can we help you today?'
+        : 'Dumela! Rea u amohela ho Ubuntu Shield Life (Mohato 1 ho 4). Re ka u thusa jwang kajeno?';
+      simUbuntu.messages = [{ from: 'bot', text: welcome }];
+    }
+
+    function setUbuntuLang(lang) {
+      simUbuntu.lang = lang;
+      resetUbuntuSim();
+      simUbuntu.note = lang === 'st' ? 'Switched to natural Sesotho wording for local clarity.' : 'Switched to clear South African English.';
+      renderWorkspace();
+    }
+
+    function ubuntuAction(act) {
+      if (act === 'cover') {
+        simUbuntu.stepLabel = 'Step 2 of 4';
+        simUbuntu.messages.push({ from: 'user', text: simUbuntu.lang === 'en' ? 'Get Life Cover' : 'Qala Tshireletso' });
+        simUbuntu.messages.push({ from: 'bot', text: simUbuntu.lang === 'en' ? 'Great! Step 2 of 4: Please type your full name. Once confirmed, we verify your masked ID (910412 ***** 84) and activate cover.' : 'Ho lokile! Mohato 2 ho 4: Ka kopo ngola lebitso la hao le fane. Re tla netefatsa ID ya hao (910412 ***** 84).' });
+        simUbuntu.note = 'Clear progress indicator ("Step 2 of 4") and POPIA-masked ID summary build instant trust.';
+      } else if (act === 'age') {
+        simUbuntu.stepLabel = 'Step 2 of 4';
+        simUbuntu.messages.push({ from: 'user', text: 'Check Age Eligibility' });
+        simUbuntu.messages.push({ from: 'bot', text: simUbuntu.lang === 'en' ? 'Eligibility Check: South African residents aged 18 to 65 qualify for instant WhatsApp cover. Ready to continue?' : 'Tlhahlobo ya Dilemo: Baahi ba Afrika Borwa ba dilemo tse 18 ho isa ho 65 ba loketse tshireletso ena.' });
+        simUbuntu.note = 'Plain-language eligibility answer replaces confusing technical error codes.';
+      } else if (act === 'photo') {
+        simUbuntu.messages.push({ from: 'user', text: '[Image uploaded: IMG_204983.jpg]' });
+        simUbuntu.messages.push({ from: 'bot', text: simUbuntu.lang === 'en' ? 'It looks like you sent a photo. Please type your full name in text so we can set up your policy accurately.' : 'Ho bonahala o rometse setshwantsho. Ka kopo ngola lebitso la hao ka mongolo.' });
+        simUbuntu.note = 'Edge case handled cleanly: rejects media attachments instead of saving "IMG_204983.jpg" into CRM.';
+      } else if (act === 'no') {
+        simUbuntu.stepLabel = 'Closed Cleanly';
+        simUbuntu.messages.push({ from: 'user', text: 'No' });
+        simUbuntu.messages.push({ from: 'bot', text: simUbuntu.lang === 'en' ? 'No problem at all. I have closed this session politely. Send "Hi" anytime you need us.' : 'Ha ho mathata. Re kwetse puisano ena ka hlompho. Romela "Dumela" neng kapa neng.' });
+        simUbuntu.note = 'Consent respected: typing "No" closes the chat politely instead of forcing signup.';
+      }
+      renderWorkspace();
+    }
+
+    function buildUbuntuSim() {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-6 flex flex-col items-center">
+            <div class="mb-2">
+              <span class="try-badge px-2.5 py-0.5 rounded-full bg-ambersoft border border-amberbrand/35 text-amberbrand text-[11px] font-bold">Try clicking inside</span>
+            </div>
+            <div class="w-full max-w-sm rounded-[30px] border-[8px] border-ink bg-white shadow-lg overflow-hidden">
+              <div class="bg-tealbrand text-white px-4 py-3 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-bold">Ubuntu Shield Life</div>
+                  <div class="text-[10px] text-teal-100">${simUbuntu.stepLabel} &bull; Live Prototype</div>
+                </div>
+                <div class="flex gap-1">
+                  <button onclick="setUbuntuLang('en')" class="px-2 py-0.5 rounded text-[10px] font-bold ${simUbuntu.lang === 'en' ? 'bg-white text-tealbrand' : 'bg-white/20 text-white'}">EN</button>
+                  <button onclick="setUbuntuLang('st')" class="px-2 py-0.5 rounded text-[10px] font-bold ${simUbuntu.lang === 'st' ? 'bg-white text-tealbrand' : 'bg-white/20 text-white'}">Sesotho</button>
+                </div>
+              </div>
+              <div class="wa-wallpaper p-3.5 h-60 overflow-y-auto space-y-2.5">
+                ${simUbuntu.messages.map(m => `
+                  <div class="flex ${m.from === 'user' ? 'justify-end' : 'justify-start'}">
+                    <div class="max-w-[85%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed shadow-sm ${m.from === 'user' ? 'bg-[#D9FDD3] text-ink' : 'bg-white text-ink'}">${m.text}</div>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="bg-[#F0F2F5] p-3 border-t border-stone-200 flex flex-wrap gap-1.5">
+                <button onclick="ubuntuAction('cover')" class="px-2.5 py-1.5 rounded-full bg-tealbrand text-white text-[11px] font-bold">Get Life Cover</button>
+                <button onclick="ubuntuAction('age')" class="px-2.5 py-1.5 rounded-full bg-white border border-tealbrand/30 text-tealbrand text-[11px] font-bold">Check Age Eligibility</button>
+                <button onclick="ubuntuAction('photo')" class="px-2.5 py-1.5 rounded-full bg-amberbrand text-white text-[11px] font-bold">Test Edge Case: Send Photo</button>
+                <button onclick="ubuntuAction('no')" class="px-2.5 py-1.5 rounded-full bg-white border border-stone-300 text-ink text-[11px] font-bold">Test Edge Case: Type "No"</button>
+              </div>
+            </div>
+          </div>
+          <div class="lg:col-span-6 space-y-4 lg:pt-7">
+            <div class="rounded-2xl bg-tealsoft border border-tealbrand/25 p-5">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-tealbrand mb-1">Live Simulation Feedback</div>
+              <p class="text-xs sm:text-sm text-ink leading-relaxed font-medium">${simUbuntu.note}</p>
+            </div>
+            <div class="editorial-card rounded-2xl p-5 text-xs text-muted space-y-2">
+              <div class="font-bold text-ink">What this proves before coding starts:</div>
+              <p>1. Stakeholders test real English and Sesotho copy live on a phone frame.</p>
+              <p>2. Edge cases like photo uploads and "No" exits are verified upfront.</p>
+              <p>3. Developers receive an approved visual reference alongside Gherkin rules.</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Simulation 2: Veld & Rand Compliance Portal ---
+    function veldVerifyAudit() {
+      const nameInput = document.getElementById('veld-ben-input');
+      if (nameInput) simVeld.beneficiaryName = nameInput.value.trim();
+      if (!simVeld.popiaChecked) {
+        showToast('Please tick the POPIA consent checkbox first.');
+        return;
+      }
+      if (!simVeld.beneficiaryName || simVeld.beneficiaryName.length < 2) {
+        showToast('Please enter a valid beneficiary name.');
+        return;
+      }
+      const now = new Date();
+      const ts = `15 Dec ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} SAST`;
+      simVeld.auditLogs.unshift(`${ts} | Policy VR-884210 | Beneficiary: ${simVeld.beneficiaryName} | POPIA Verified`);
+      renderWorkspace();
+      showToast('Beneficiary verified and compliance timestamp logged!');
+    }
+
+    function buildVeldSim() {
+      return `
+        <div class="editorial-card rounded-2xl overflow-hidden">
+          <div class="bg-canvas px-4 py-3 border-b border-warmborder flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono text-muted">portal.veldrand.co.za/beneficiary-verify</span>
+              <span class="try-badge px-2 py-0.5 rounded-full bg-ambersoft border border-amberbrand/30 text-amberbrand text-[10px] font-bold">Try clicking inside</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="simVeld.mode='mvp';renderWorkspace()" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${simVeld.mode === 'mvp' ? 'bg-tealbrand text-white' : 'bg-white border border-warmborder text-muted'}">Sprint 14 Fast MVP (5 Days)</button>
+              <button onclick="simVeld.mode='full';renderWorkspace()" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${simVeld.mode === 'full' ? 'bg-amberbrand text-white' : 'bg-white border border-warmborder text-muted'}">Sprint 15 Full Self-Service Portal</button>
+            </div>
+          </div>
+          <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 space-y-3.5">
+              ${simVeld.mode === 'mvp' ? `
+                <h3 class="text-sm font-extrabold text-ink">Sprint 14 Fast MVP: POPIA Consent &amp; Beneficiary Verification</h3>
+                <p class="text-xs text-muted">Hits 100% of FSCA/POPIA compliance on time without risking committed Sprint 14 billing work.</p>
+                <div>
+                  <label class="block text-[11px] font-bold uppercase text-muted mb-1">Primary Beneficiary Full Name</label>
+                  <input id="veld-ben-input" type="text" value="${simVeld.beneficiaryName}" oninput="simVeld.beneficiaryName=this.value" class="w-full rounded-xl border border-warmborder bg-canvas px-3 py-2 text-xs text-ink font-medium" />
+                </div>
+                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-canvas border border-warmborder cursor-pointer text-xs text-ink">
+                  <input type="checkbox" ${simVeld.popiaChecked ? 'checked' : ''} onchange="simVeld.popiaChecked=this.checked;renderWorkspace()" class="mt-0.5 w-4 h-4 accent-[#0F766E]" />
+                  <span>I confirm my POPIA consent and verify the beneficiary details above for Policy <strong>VR-884210</strong>.</span>
+                </label>
+                <button onclick="veldVerifyAudit()" class="px-5 py-2.5 rounded-xl bg-tealbrand hover:bg-[#0B5D56] text-white text-xs font-bold transition">
+                  Verify &amp; Log Audit Trail
+                </button>
+              ` : `
+                <h3 class="text-sm font-extrabold text-ink">Sprint 15 Full Self-Service Compliance Portal</h3>
+                <div class="grid grid-cols-3 gap-3 text-center">
+                  <div class="p-3 rounded-xl bg-tealsoft border border-tealbrand/20"><div class="text-lg font-extrabold text-tealbrand">96.4%</div><div class="text-[11px] text-muted">Verified</div></div>
+                  <div class="p-3 rounded-xl bg-ambersoft border border-amberbrand/25"><div class="text-lg font-extrabold text-amberbrand">Multi-Split</div><div class="text-[11px] text-muted">Beneficiaries</div></div>
+                  <div class="p-3 rounded-xl bg-canvas border border-warmborder"><div class="text-lg font-extrabold text-ink">1-Click</div><div class="text-[11px] text-muted">FSCA CSV Pack</div></div>
+                </div>
+                <p class="text-xs text-muted leading-relaxed">Scheduled cleanly in Sprint 15 so engineering velocity and month-end billing remain 100% protected.</p>
+              `}
+            </div>
+            <div class="lg:col-span-5 rounded-xl bg-ink text-stone-100 p-4 font-mono text-[11px] space-y-2">
+              <div class="text-teal-300 font-bold uppercase tracking-wider text-[10px]">Live Compliance Audit Output</div>
+              ${simVeld.auditLogs.map(l => `<div class="p-2 rounded bg-white/10">${l}</div>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Simulation 3: Karoo Health Dual-Screen Hybrid ---
+    function karooSendAfterHours() {
+      simKaroo.patientContext = 'Branch: Pretoria | Time: 19:45 SAST | Topic: Tomorrow 09:00 slot + medical-aid crown check';
+      simKaroo.messages.push({ from: 'patient', text: 'Hi, it is 19:45. I need a Pretoria branch slot tomorrow and want to check if my medical aid covers a dental crown.' });
+      simKaroo.messages.push({ from: 'bot', text: 'Good evening! I have logged Pretoria Branch + Tomorrow Morning and shared your full context with our receptionist on this same thread.' });
+      renderWorkspace();
+    }
+
+    function karooJumpIn() {
+      simKaroo.owner = 'human';
+      simKaroo.messages.push({ from: 'human', text: 'Hi! Naledi here from Pretoria Branch. I can see your morning slot request and yes, your medical aid covers the crown with pre-authorisation. Shall I lock in 09:00?' });
+      renderWorkspace();
+      showToast('Bot paused! Human reply sent on the same WhatsApp thread.');
+    }
+
+    function karooHandBack() {
+      simKaroo.owner = 'bot';
+      simKaroo.messages.push({ from: 'bot', text: 'Booking confirmed for 09:00 at Pretoria Branch! Your calendar reminder has been sent.' });
+      renderWorkspace();
+    }
+
+    function buildKarooSim() {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-6 editorial-card rounded-2xl overflow-hidden">
+            <div class="bg-tealbrand text-white px-4 py-3 flex items-center justify-between">
+              <div class="text-xs font-bold">Patient WhatsApp Smartphone</div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${simKaroo.owner === 'human' ? 'bg-amberbrand' : 'bg-white/20'}">${simKaroo.owner === 'human' ? 'Receptionist Active' : 'Bot Active'}</span>
+            </div>
+            <div class="wa-wallpaper p-3.5 h-60 overflow-y-auto space-y-2.5">
+              ${simKaroo.messages.map(m => `
+                <div class="flex ${m.from === 'patient' ? 'justify-end' : 'justify-start'}">
+                  <div class="max-w-[85%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed shadow-sm ${m.from === 'patient' ? 'bg-[#D9FDD3] text-ink' : (m.from === 'human' ? 'bg-ambersoft border border-amberbrand/40 text-ink' : 'bg-white text-ink')}">
+                    ${m.from === 'human' ? '<div class="text-[10px] font-extrabold text-amberbrand mb-0.5">Naledi (Receptionist)</div>' : ''}
+                    ${m.text}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="p-3 bg-[#F0F2F5] border-t border-stone-200 flex items-center justify-between gap-2">
+              <button onclick="karooSendAfterHours()" class="px-3.5 py-1.5 rounded-full bg-tealbrand text-white text-xs font-bold">Send After-Hours Request</button>
+              <span class="try-badge px-2 py-0.5 rounded-full bg-ambersoft text-amberbrand text-[10px] font-bold">Try clicking inside</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 editorial-card rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-warmborder pb-3">
+              <div>
+                <h3 class="text-sm font-extrabold text-ink">Live Receptionist Console</h3>
+                <p class="text-xs text-muted">Same-thread takeover &bull; Zero manual screenshots</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${simKaroo.owner === 'human' ? 'bg-ambersoft text-amberbrand border border-amberbrand/30' : 'bg-tealsoft text-tealbrand'}">
+                ${simKaroo.owner === 'human' ? 'Bot Paused' : 'Bot Handling'}
+              </span>
+            </div>
+            <div class="rounded-xl bg-canvas border border-warmborder p-3 text-xs text-ink">
+              <div class="text-[10px] font-extrabold uppercase text-tealbrand mb-0.5">Live Patient Context</div>
+              ${simKaroo.patientContext}
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="karooJumpIn()" class="px-4 py-2.5 rounded-xl bg-amberbrand hover:bg-[#B45309] text-white text-xs font-bold transition">
+                Jump In (Pause Bot)
+              </button>
+              <button onclick="karooHandBack()" class="px-4 py-2.5 rounded-xl bg-white border border-warmborder hover:bg-canvas text-ink text-xs font-bold transition">
+                Hand Back to Bot
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // STAGE 4: TO-BE FLOW, DOCS & SMART SCOPE (WEEK 2-3: DAYS 10-13)
+    // =========================================================================
+    function toggleBacklogItem(itemId) {
+      const it = STORIES[currentStoryId].stage4.backlog.find(x => x.id === itemId);
+      if (it) {
+        it.inCurrent = !it.inCurrent;
+        renderWorkspace();
+      }
+    }
+
+    function buildStage4(s) {
+      const d = s.stage4;
+      const selectedPts = d.backlog.filter(i => i.inCurrent).reduce((sum, i) => sum + i.pts, 0);
+      const totalPts = d.baseCommitted + selectedPts;
+      const pct = Math.min(100, Math.round((totalPts / d.capacity) * 100));
+      const over = totalPts > d.capacity;
+      const deferredNames = d.backlog.filter(i => !i.inCurrent).map(i => i.id).join(', ') || 'None';
+
+      const qaStatus = over ? 'Compressed (At Risk)' : (totalPts >= 36 ? 'Protected (Balanced)' : 'Healthy (Full Buffer)');
+      const riskLabel = over ? 'High Slip Risk' : 'On Track';
+      const sponsorNote = over
+        ? `Hi ${s.stakeholder}, including all selected items puts the current sprint at ${totalPts}/${d.capacity} story points, which compresses our QA buffer. I recommend deferring one lower-priority item to next sprint so we protect our release date.`
+        : `Hi ${s.stakeholder}, our current sprint sits cleanly at ${totalPts}/${d.capacity} story points with a protected QA buffer. Deferred items (${deferredNames}) are scheduled for next sprint so our core delivery stays 100% on track.`;
+
+      return `
+        <div class="space-y-5">
+          <!-- Approved To-Be Process Flow -->
+          <div class="editorial-card rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-ink">Approved To-Be Process Flow Diagram</h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-tealsoft text-tealbrand text-[11px] font-bold">SDLC: Solution Design &amp; Sprint Planning</span>
+            </div>
+            ${renderFlowDiagram(d.toBeNodes, 'tobe')}
+          </div>
+
+          <!-- Formal FR & NFR Cards -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="editorial-card rounded-2xl p-5 space-y-2.5">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-tealbrand">Functional Requirements (FR1 - FR4)</div>
+              <ul class="list-disc pl-4 space-y-1.5 text-xs text-ink leading-relaxed">
+                ${d.frs.map(f => `<li>${f}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="editorial-card rounded-2xl p-5 space-y-2.5">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-tealbrand">Non-Functional Requirements (NFR1 - NFR3)</div>
+              <ul class="list-disc pl-4 space-y-1.5 text-xs text-ink leading-relaxed">
+                ${d.nfrs.map(n => `<li>${n}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+
+          <!-- Interactive MoSCoW Mid-Sprint Scope & Capacity Negotiator -->
+          <div id="card-scope-negotiator" class="editorial-card rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-extrabold text-ink">Interactive MoSCoW Mid-Sprint Scope &amp; Capacity Negotiator</h3>
+                  <span class="try-badge px-2 py-0.5 rounded-full bg-ambersoft border border-amberbrand/30 text-amberbrand text-[10px] font-bold">Tick or untick items</span>
+                </div>
+                <p class="text-xs text-muted">Include or defer items between Current Sprint and Next Sprint to see live capacity and risk.</p>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold ${over ? 'bg-red-100 text-red-700' : 'bg-tealsoft text-tealbrand'}">${riskLabel}</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-canvas border border-warmborder">
+                <div class="flex justify-between mb-1.5">
+                  <span class="font-semibold text-muted">Story Points Used</span>
+                  <span class="font-mono font-bold ${over ? 'text-red-600' : 'text-tealbrand'}">${totalPts} / ${d.capacity} pts</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-warmborder overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-300 ${over ? 'bg-red-600' : 'bg-tealbrand'}" style="width: ${pct}%"></div>
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-canvas border border-warmborder">
+                <div class="font-semibold text-muted">QA Buffer Status</div>
+                <div class="text-sm font-extrabold mt-0.5 ${over ? 'text-red-600' : 'text-tealbrand'}">${qaStatus}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-canvas border border-warmborder">
+                <div class="font-semibold text-muted">Deferred to Next Sprint</div>
+                <div class="text-sm font-extrabold text-ink mt-0.5 truncate">${deferredNames}</div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              ${d.backlog.map(it => `
+                <label class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border cursor-pointer transition ${it.inCurrent ? 'bg-canvas border-tealbrand/30' : 'bg-canvas/50 border-warmborder opacity-70'}">
+                  <div class="flex items-center gap-3">
+                    <input type="checkbox" ${it.inCurrent ? 'checked' : ''} onchange="toggleBacklogItem('${it.id}')" class="w-4 h-4 accent-[#0F766E]" />
+                    <div class="text-xs sm:text-sm font-semibold text-ink">
+                      <span class="font-mono text-muted mr-1.5">${it.id}</span>${it.title}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${it.moscow === 'Must Have' ? 'bg-tealbrand text-white' : (it.moscow === 'Should Have' ? 'bg-amberbrand text-white' : 'bg-warmborder text-muted')}">${it.moscow}</span>
+                    <span class="font-mono text-xs font-bold text-ink">${it.pts} pts</span>
+                    <span class="text-[11px] font-semibold ${it.inCurrent ? 'text-tealbrand' : 'text-muted'}">${it.inCurrent ? 'Current Sprint' : 'Next Sprint'}</span>
+                  </div>
+                </label>
+              `).join('')}
+            </div>
+
+            <!-- Live Stakeholder Alignment Note -->
+            <div class="rounded-xl bg-tealsoft border border-tealbrand/25 p-4 text-xs text-ink">
+              <div class="font-extrabold uppercase tracking-wider text-tealbrand text-[10px] mb-1">Polite Stakeholder Alignment Note (Auto-Updated)</div>
+              <p class="leading-relaxed">${sponsorNote}</p>
+            </div>
+          </div>
+
+          ${juniorTakeCard(d.juniorTake)}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // STAGE 5: DEV & SPECIALIST HANDOVER + UAT (WEEK 3-4: DAYS 14-20)
+    // =========================================================================
+    function toggleUatCase(uatId) {
+      const c = STORIES[currentStoryId].stage5.uatCases.find(x => x.id === uatId);
+      if (c) {
+        c.passed = !c.passed;
+        renderWorkspace();
+      }
+    }
+
+    function copyJiraHandover() {
+      const s = STORIES[currentStoryId];
+      const asA = document.getElementById('edit-as-a') ? document.getElementById('edit-as-a').value : s.stage5.devStory.asA;
+      const iWant = document.getElementById('edit-i-want') ? document.getElementById('edit-i-want').value : s.stage5.devStory.iWant;
+      const soThat = document.getElementById('edit-so-that') ? document.getElementById('edit-so-that').value : s.stage5.devStory.soThat;
+      const md = `## [${s.company}] Developer Handover Pack\n\n**User Story**\n- **As a:** ${asA}\n- **I want:** ${iWant}\n- **So that:** ${soThat}\n\n**Gherkin Acceptance Criteria**\n\`\`\`gherkin\n${s.stage5.gherkin}\n\`\`\`\n\n**JSON / Webhook Field Mapping**\n\`\`\`json\n${s.stage5.mapping}\n\`\`\``;
+      copyText(md, 'Jira handover pack copied to clipboard!');
+    }
+
+    function buildStage5(s) {
+      const d = s.stage5;
+      const passedCount = d.uatCases.filter(c => c.passed).length;
+      const uatPct = Math.round((passedCount / d.uatCases.length) * 100);
+
+      let tabBody = '';
+      if (activeHandoverTab === 'dev') {
+        tabBody = `
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div class="lg:col-span-6 space-y-3">
+                <div class="flex items-center justify-between">
+                  <div class="text-xs font-extrabold uppercase text-tealbrand">Editable User Story</div>
+                  <button onclick="copyJiraHandover()" class="no-print px-3.5 py-1.5 rounded-lg bg-tealbrand hover:bg-[#0B5D56] text-white text-xs font-bold transition">Copy Jira Handover</button>
+                </div>
+                <div class="space-y-2 text-xs">
+                  <label class="block"><span class="font-bold text-muted">As a:</span><input id="edit-as-a" type="text" value="${d.devStory.asA}" class="mt-1 w-full rounded-lg border border-warmborder bg-canvas px-3 py-2 text-ink" /></label>
+                  <label class="block"><span class="font-bold text-muted">I want:</span><input id="edit-i-want" type="text" value="${d.devStory.iWant}" class="mt-1 w-full rounded-lg border border-warmborder bg-canvas px-3 py-2 text-ink" /></label>
+                  <label class="block"><span class="font-bold text-muted">So that:</span><input id="edit-so-that" type="text" value="${d.devStory.soThat}" class="mt-1 w-full rounded-lg border border-warmborder bg-canvas px-3 py-2 text-ink" /></label>
+                </div>
+                <div class="rounded-xl bg-ink text-stone-100 p-3.5 font-mono text-[11px] overflow-x-auto">
+                  <div class="text-teal-300 text-[10px] font-bold uppercase tracking-wider mb-1.5">JSON / Webhook Field Mapping</div>
+                  <pre class="whitespace-pre-wrap">${d.mapping}</pre>
+                </div>
+              </div>
+              <div class="lg:col-span-6 rounded-xl bg-ink text-stone-100 p-4 font-mono text-xs overflow-x-auto leading-relaxed">
+                <div class="text-teal-300 text-[10px] font-bold uppercase tracking-wider mb-2">Gherkin Acceptance Criteria</div>
+                <pre class="whitespace-pre-wrap">${styleGherkin(d.gherkin)}</pre>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-tealsoft border border-tealbrand/25 p-4 flex items-start gap-3">
+              <div class="w-10 h-10 rounded-full bg-tealbrand text-white font-extrabold text-xs flex items-center justify-center shrink-0">SK</div>
+              <div>
+                <div class="text-xs font-extrabold text-tealbrand">Sipho Khumalo (Senior Software Developer)</div>
+                <p class="text-xs sm:text-sm text-ink mt-0.5 leading-relaxed">"${d.devQuote}"</p>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (activeHandoverTab === 'specialist') {
+        tabBody = `
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div class="rounded-xl bg-canvas border border-warmborder p-4 space-y-2">
+                <div class="font-extrabold uppercase text-tealbrand text-[11px]">Safe Self-Service Configuration Toggles</div>
+                <ul class="list-disc pl-4 space-y-1.5 text-ink leading-relaxed">${d.runbook.safeToggles.map(x => `<li>${x}</li>`).join('')}</ul>
+              </div>
+              <div class="rounded-xl bg-ambersoft border border-amberbrand/30 p-4 space-y-2">
+                <div class="font-extrabold uppercase text-amberbrand text-[11px]">When to Escalate a Code Defect</div>
+                <p class="text-ink leading-relaxed">${d.runbook.escalateWhen}</p>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-tealsoft border border-tealbrand/25 p-4 flex items-start gap-3">
+              <div class="w-10 h-10 rounded-full bg-amberbrand text-white font-extrabold text-xs flex items-center justify-center shrink-0">NM</div>
+              <div>
+                <div class="text-xs font-extrabold text-amberbrand">Naledi Maseko (Client Operations Specialist)</div>
+                <p class="text-xs sm:text-sm text-ink mt-0.5 leading-relaxed">"${d.specialistQuote}"</p>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        tabBody = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-extrabold text-ink">Interactive UAT &amp; Production Sign-Off Checklist</h4>
+                <p class="text-xs text-muted">Click any test case to toggle Pass or Pending.</p>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold ${uatPct === 100 ? 'bg-tealbrand text-white' : 'bg-tealsoft text-tealbrand'}">
+                ${uatPct === 100 ? 'Ready for Production Sign-Off ✓' : `UAT Readiness: ${uatPct}% (${passedCount}/${d.uatCases.length})`}
+              </span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-warmborder overflow-hidden">
+              <div class="h-full bg-tealbrand rounded-full transition-all duration-300" style="width: ${uatPct}%"></div>
+            </div>
+            <div class="space-y-2">
+              ${d.uatCases.map(c => `
+                <button onclick="toggleUatCase('${c.id}')" class="w-full flex items-center justify-between gap-3 p-3 rounded-xl border text-left transition ${c.passed ? 'bg-tealsoft border-tealbrand/30' : 'bg-canvas border-warmborder'}">
+                  <div class="text-xs sm:text-sm text-ink"><span class="font-mono font-bold text-muted mr-2">${c.id}</span>${c.text}</div>
+                  <span class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${c.passed ? 'bg-tealbrand text-white' : 'bg-ambersoft text-amberbrand border border-amberbrand/25'}">${c.passed ? 'Pass' : 'Pending'}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-5">
+          <div id="card-sdlc-handover" class="editorial-card rounded-2xl overflow-hidden">
+            <div class="px-5 py-3.5 bg-canvas border-b border-warmborder flex flex-wrap items-center justify-between gap-2 no-print">
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="activeHandoverTab='dev';renderWorkspace()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${activeHandoverTab === 'dev' ? 'bg-tealbrand text-white' : 'bg-white border border-warmborder text-muted'}">1. For Software Developers</button>
+                <button onclick="activeHandoverTab='specialist';renderWorkspace()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${activeHandoverTab === 'specialist' ? 'bg-tealbrand text-white' : 'bg-white border border-warmborder text-muted'}">2. For Client System Specialists</button>
+                <button onclick="activeHandoverTab='uat';renderWorkspace()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${activeHandoverTab === 'uat' ? 'bg-tealbrand text-white' : 'bg-white border border-warmborder text-muted'}">3. UAT &amp; Production Sign-Off</button>
+              </div>
+              <span class="text-[11px] font-bold text-muted">SDLC: Implementation, Testing &amp; Go-Live</span>
+            </div>
+            <div class="p-5">${tabBody}</div>
+          </div>
+
+          <!-- 4-Week End-to-End Timeline Summary Ribbon -->
+          <div class="editorial-card rounded-2xl p-5">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-ink mb-3">4-Week End-to-End SDLC Summary Ribbon (Days 1 to 20)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 text-xs">
+              <div class="p-3 rounded-xl bg-canvas border border-warmborder"><div class="font-extrabold text-tealbrand">Days 1-3</div><div class="font-semibold text-ink mt-0.5">Discovery &amp; As-Is Map</div></div>
+              <div class="p-3 rounded-xl bg-canvas border border-warmborder"><div class="font-extrabold text-tealbrand">Days 4-5</div><div class="font-semibold text-ink mt-0.5">Config-First Quick Wins</div></div>
+              <div class="p-3 rounded-xl bg-ambersoft border border-amberbrand/35"><div class="font-extrabold text-amberbrand">Days 6-9</div><div class="font-semibold text-ink mt-0.5">Live Client Simulation</div></div>
+              <div class="p-3 rounded-xl bg-canvas border border-warmborder"><div class="font-extrabold text-tealbrand">Days 10-13</div><div class="font-semibold text-ink mt-0.5">To-Be Docs &amp; Scope</div></div>
+              <div class="p-3 rounded-xl bg-tealsoft border border-tealbrand/30"><div class="font-extrabold text-tealbrand">Days 14-20</div><div class="font-semibold text-ink mt-0.5">Build, UAT &amp; Go-Live</div></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MAIN RENDER & UTILITIES
+    // =========================================================================
+    function renderWorkspace() {
+      const s = STORIES[currentStoryId];
+      const container = document.getElementById('stage-workspace');
+      container.classList.remove('stage-enter');
+      void container.offsetWidth;
+      container.classList.add('stage-enter');
+
+      if (currentStage === 1) container.innerHTML = buildStage1(s);
+      else if (currentStage === 2) container.innerHTML = buildStage2(s);
+      else if (currentStage === 3) container.innerHTML = buildStage3(s);
+      else if (currentStage === 4) container.innerHTML = buildStage4(s);
+      else container.innerHTML = buildStage5(s);
+
+      applyAvatars();
+    }
+
+    function renderAll() {
+      renderStorySelector();
+      renderStageStepper();
+      renderWorkspace();
+    }
+
+    function copyText(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg);
+      } catch (e) {
+        showToast('Could not copy automatically. Please copy manually.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto bg-ink text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg border border-white/10 transition-all duration-300';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      resetUbuntuSim();
+      renderAll();
+      applyAvatars();
+    });
+  </script>
+</body>
+</html>
