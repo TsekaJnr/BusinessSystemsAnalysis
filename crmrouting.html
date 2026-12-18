@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRM Support, Routing & Data Migration Workbench — Junior Tseka</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --ocean-900: #0c2d48;
+      --ocean-800: #103f60;
+      --ocean-700: #0f5c7a;
+      --teal-600: #0d9488;
+      --teal-500: #14b8a6;
+      --slate-bg: #f1f5f9;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #f1f5f9 55%, #ecfeff 100%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(203, 213, 225, 0.75);
+      box-shadow: 0 8px 28px -8px rgba(12, 45, 72, 0.08);
+    }
+    .ocean-header {
+      background: linear-gradient(120deg, #0b2545 0%, #0f4c6b 55%, #0d7a82 100%);
+    }
+    .tab-btn {
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active,
+    .tab-btn.active:hover,
+    .tab-btn.active:focus {
+      background-color: #0f4c6b !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px -2px rgba(15, 76, 107, 0.35);
+    }
+    .tab-btn:not(.active):hover {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .stage-node {
+      transition: all 0.28s ease;
+    }
+    .stage-node.stage-active {
+      border-color: #0d9488;
+      background: #f0fdfa;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px -4px rgba(13, 148, 136, 0.25);
+    }
+    .stage-node.stage-warn {
+      border-color: #d97706;
+      background: #fffbeb;
+    }
+    .stage-node.stage-error {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+    .row-highlight {
+      background-color: #fef3c7 !important;
+    }
+    .row-clean {
+      background-color: #ecfdf5 !important;
+    }
+    .toast-enter {
+      animation: slideUp 0.25s ease-out;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-teal-200 selection:text-slate-900">
+
+  <!-- Top Banner -->
+  <header class="ocean-header text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-medium text-teal-200">
+            <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+            Interactive Proof-of-Work &bull; Prepared for WatersEdge Solutions &amp; Client Review
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">CRM Support, Routing &amp; Data Migration Workbench</h1>
+          <p class="text-sm text-sky-100/90 max-w-2xl">
+            A hands-on sandbox demonstrating how I troubleshoot lead and case routing, cleanse relational migration data with SQL, configure custom CRM fields and document repeatable support solutions.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button id="btnOpenProfile" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs sm:text-sm font-medium transition">
+            <i data-lucide="user-check" class="w-4 h-4 text-teal-300"></i>
+            <span>About Junior Tseka</span>
+          </button>
+          <a href="https://juniortseka.northernbatch.co.za" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs sm:text-sm font-semibold shadow-sm transition">
+            <span>Full Portfolio</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-5">
+        <div class="rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5">
+          <p class="text-[11px] uppercase tracking-wider text-sky-200 font-medium">Records Routed</p>
+          <p id="kpiRouted" class="text-xl font-bold mt-0.5">4</p>
+        </div>
+        <div class="rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5">
+          <p class="text-[11px] uppercase tracking-wider text-sky-200 font-medium">Duplicates Caught</p>
+          <p id="kpiDuplicates" class="text-xl font-bold mt-0.5 text-amber-300">1</p>
+        </div>
+        <div class="rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5">
+          <p class="text-[11px] uppercase tracking-wider text-sky-200 font-medium">Migration Readiness</p>
+          <p id="kpiReadiness" class="text-xl font-bold mt-0.5 text-teal-300">38%</p>
+        </div>
+        <div class="rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5">
+          <p class="text-[11px] uppercase tracking-wider text-sky-200 font-medium">Active Custom Fields</p>
+          <p id="kpiCustomFields" class="text-xl font-bold mt-0.5">3</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-2 py-2.5 overflow-x-auto no-scrollbar" role="tablist" aria-label="Workbench sections">
+        <button type="button" data-tab="routing" class="tab-btn active inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">
+          <i data-lucide="git-branch" class="w-4 h-4"></i>
+          <span>1. CRM Routing Simulator</span>
+        </button>
+        <button type="button" data-tab="migration" class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 whitespace-nowrap">
+          <i data-lucide="database" class="w-4 h-4"></i>
+          <span>2. SQL Data Cleansing Lab</span>
+        </button>
+        <button type="button" data-tab="schema" class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 whitespace-nowrap">
+          <i data-lucide="sliders" class="w-4 h-4"></i>
+          <span>3. Schema &amp; Config Studio</span>
+        </button>
+        <button type="button" data-tab="reporting" class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 whitespace-nowrap">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span>4. Reporting &amp; Runbook</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ==================== TAB 1: CRM ROUTING SIMULATOR ==================== -->
+    <section id="panel-routing" class="tab-panel space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Left Controls: Event Injection & Fault Toggles -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold text-slate-900">Inject Incoming CRM Event</h2>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">Live Engine</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Test how incoming leads, client support cases and renewal requests are validated, matched to an existing organisation and assigned to the right consultant queue.
+            </p>
+
+            <!-- Quick Scenario Presets -->
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-preset="lead" class="preset-btn text-left p-2.5 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 transition">
+                <div class="text-xs font-bold text-slate-800">B2B Web Lead</div>
+                <div class="text-[11px] text-slate-500">New CRM Enquiry</div>
+              </button>
+              <button type="button" data-preset="case" class="preset-btn text-left p-2.5 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 transition">
+                <div class="text-xs font-bold text-slate-800">Urgent Case</div>
+                <div class="text-[11px] text-slate-500">Report Sync Error</div>
+              </button>
+              <button type="button" data-preset="renewal" class="preset-btn text-left p-2.5 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 transition">
+                <div class="text-xs font-bold text-slate-800">Renewal Opp</div>
+                <div class="text-[11px] text-slate-500">Existing Client</div>
+              </button>
+              <button type="button" data-preset="integration" class="preset-btn text-left p-2.5 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 transition">
+                <div class="text-xs font-bold text-slate-800">Zapier Webhook</div>
+                <div class="text-[11px] text-slate-500">External Form Sync</div>
+              </button>
+            </div>
+
+            <!-- Custom Event Form -->
+            <form id="eventForm" class="space-y-3 pt-2 border-t border-slate-200/80">
+              <div>
+                <label for="inputCompany" class="block text-xs font-semibold text-slate-700 mb-1">Organisation Name</label>
+                <input id="inputCompany" type="text" value="Apex Precision Engineering" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="inputContact" class="block text-xs font-semibold text-slate-700 mb-1">Contact Name</label>
+                  <input id="inputContact" type="text" value="Sarah Jenkins" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div>
+                  <label for="inputEmail" class="block text-xs font-semibold text-slate-700 mb-1">Contact Email</label>
+                  <input id="inputEmail" type="email" value="s.jenkins@apexprecision.co.uk" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="inputType" class="block text-xs font-semibold text-slate-700 mb-1">Record Type</label>
+                  <select id="inputType" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    <option value="Lead">Lead (Sales)</option>
+                    <option value="Case">Support Case</option>
+                    <option value="Opportunity">Renewal Opportunity</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="inputPriority" class="block text-xs font-semibold text-slate-700 mb-1">Priority</label>
+                  <select id="inputPriority" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    <option value="High">High (SLA 2h)</option>
+                    <option value="Medium" selected>Medium (SLA 8h)</option>
+                    <option value="Low">Low (SLA 24h)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Fault Simulation Toggles -->
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Edge-Case &amp; Fault Toggles</p>
+                <label class="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
+                  <span>Simulate Duplicate Email</span>
+                  <input id="toggleDup" type="checkbox" class="rounded text-teal-600 focus:ring-teal-500 w-4 h-4" />
+                </label>
+                <label class="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
+                  <span>Missing Organisation ID</span>
+                  <input id="toggleOrphan" type="checkbox" class="rounded text-teal-600 focus:ring-teal-500 w-4 h-4" />
+                </label>
+                <label class="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
+                  <span>Webhook Timeout (Auto-Retry)</span>
+                  <input id="toggleRetry" type="checkbox" class="rounded text-teal-600 focus:ring-teal-500 w-4 h-4" />
+                </label>
+              </div>
+
+              <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-900 hover:bg-sky-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                <i data-lucide="play" class="w-4 h-4 text-teal-300"></i>
+                <span>Route Record Through CRM</span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Right Canvas: 4-Stage Pipeline + Inspector + Routing Log -->
+        <div class="lg:col-span-8 space-y-4">
+          <!-- Pipeline Visualizer -->
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">4-Stage CRM Routing Pipeline</h2>
+                <p id="pipelineSummary" class="text-xs text-slate-500">Click any preset or submit the form to trace live validation, deduplication and queue routing.</p>
+              </div>
+              <span id="pipelineBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Healthy</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+              <div id="stage-1" class="stage-node rounded-xl border border-slate-200 bg-white p-3.5">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-[11px] font-bold text-sky-800">STAGE 01</span>
+                  <i data-lucide="inbox" class="w-4 h-4 text-slate-400"></i>
+                </div>
+                <p class="text-xs font-bold text-slate-900">Ingestion &amp; Schema</p>
+                <p id="stage-1-note" class="text-[11px] text-slate-500 mt-1">Email, channel and mandatory field checks.</p>
+              </div>
+              <div id="stage-2" class="stage-node rounded-xl border border-slate-200 bg-white p-3.5">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-[11px] font-bold text-sky-800">STAGE 02</span>
+                  <i data-lucide="copy-check" class="w-4 h-4 text-slate-400"></i>
+                </div>
+                <p class="text-xs font-bold text-slate-900">Dedupe &amp; Org Link</p>
+                <p id="stage-2-note" class="text-[11px] text-slate-500 mt-1">Match Person to parent Organisation FK.</p>
+              </div>
+              <div id="stage-3" class="stage-node rounded-xl border border-slate-200 bg-white p-3.5">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-[11px] font-bold text-sky-800">STAGE 03</span>
+                  <i data-lucide="users" class="w-4 h-4 text-slate-400"></i>
+                </div>
+                <p class="text-xs font-bold text-slate-900">Queue &amp; Owner</p>
+                <p id="stage-3-note" class="text-[11px] text-slate-500 mt-1">Assign Lead, Case or Opportunity owner.</p>
+              </div>
+              <div id="stage-4" class="stage-node rounded-xl border border-slate-200 bg-white p-3.5">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-[11px] font-bold text-sky-800">STAGE 04</span>
+                  <i data-lucide="bell-ring" class="w-4 h-4 text-slate-400"></i>
+                </div>
+                <p class="text-xs font-bold text-slate-900">SLA &amp; Webhook Log</p>
+                <p id="stage-4-note" class="text-[11px] text-slate-500 mt-1">Set SLA timer and log audit trail.</p>
+              </div>
+            </div>
+
+            <!-- Payload & Trace Split -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+              <div class="rounded-xl bg-slate-900 text-slate-100 p-3.5 overflow-hidden">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[11px] font-semibold text-teal-300 uppercase tracking-wider">JSON Payload Inspector</span>
+                  <button id="btnCopyJson" type="button" class="text-[11px] text-slate-300 hover:text-white inline-flex items-center gap-1">
+                    <i data-lucide="copy" class="w-3 h-3"></i> Copy
+                  </button>
+                </div>
+                <pre id="jsonPreview" class="font-mono-code text-[11px] leading-relaxed text-sky-100 overflow-x-auto max-h-48"></pre>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 flex flex-col">
+                <span class="text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-2">Decision &amp; Exception Trace</span>
+                <ul id="traceList" class="space-y-1.5 text-xs text-slate-700 overflow-y-auto max-h-48"></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Routed Activity Queue Table -->
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-900">Recent Routed CRM Records</h3>
+              <div class="flex items-center gap-2">
+                <select id="filterQueueType" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs">
+                  <option value="ALL">All Types</option>
+                  <option value="Lead">Leads</option>
+                  <option value="Case">Cases</option>
+                  <option value="Opportunity">Opportunities</option>
+                </select>
+                <button id="btnClearLog" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-800 px-2 py-1 rounded-lg hover:bg-slate-100 transition">Reset Demo</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500">
+                    <th class="py-2 pr-3 font-semibold">Ref</th>
+                    <th class="py-2 pr-3 font-semibold">Organisation &amp; Contact</th>
+                    <th class="py-2 pr-3 font-semibold">Type</th>
+                    <th class="py-2 pr-3 font-semibold">Assigned Queue</th>
+                    <th class="py-2 font-semibold">Outcome</th>
+                  </tr>
+                </thead>
+                <tbody id="routingTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SQL DATA CLEANSING LAB ==================== -->
+    <section id="panel-migration" class="tab-panel hidden space-y-5">
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Pre-Import CRM Data Cleansing &amp; SQL Audit</h2>
+            <p class="text-xs text-slate-600 mt-0.5">
+              Select a SQL validation rule to highlight dirty staging records, then run the cleansing fix to bring the client migration batch to 100% import readiness.
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-right">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase">Batch Readiness</p>
+              <p id="migrationScoreText" class="text-lg font-extrabold text-teal-700">38% (3 / 8 Clean)</p>
+            </div>
+            <button id="btnResetMigration" type="button" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+              Reset Raw CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="migrationProgressBar" class="h-full bg-teal-600 transition-all duration-300" style="width: 38%;"></div>
+        </div>
+
+        <!-- SQL Rule Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <button type="button" data-sql="duplicates" class="sql-rule-btn text-left p-3 rounded-xl border border-slate-200 bg-white hover:border-sky-600 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-900">1. Duplicate Emails</span>
+              <span id="badge-sql-duplicates" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">2 rows</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">GROUP BY LOWER(email) HAVING COUNT(*) &gt; 1</p>
+          </button>
+          <button type="button" data-sql="orphans" class="sql-rule-btn text-left p-3 rounded-xl border border-slate-200 bg-white hover:border-sky-600 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-900">2. Orphaned Org IDs</span>
+              <span id="badge-sql-orphans" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">1 row</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">LEFT JOIN organisations WHERE o.id IS NULL</p>
+          </button>
+          <button type="button" data-sql="emails" class="sql-rule-btn text-left p-3 rounded-xl border border-slate-200 bg-white hover:border-sky-600 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-900">3. Malformed Emails</span>
+              <span id="badge-sql-emails" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">1 row</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">email NOT LIKE '%_@__%.__%'</p>
+          </button>
+          <button type="button" data-sql="sources" class="sql-rule-btn text-left p-3 rounded-xl border border-slate-200 bg-white hover:border-sky-600 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-900">4. Unmapped Sources</span>
+              <span id="badge-sql-sources" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">2 rows</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">Standardise picklist before CRM import</p>
+          </button>
+        </div>
+
+        <!-- Active SQL Inspector + Fix CTA -->
+        <div class="rounded-xl bg-slate-900 text-slate-100 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1.5 flex-1 overflow-x-auto">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-teal-300">Active SQL Validation Query</span>
+              <span id="sqlRuleTitle" class="text-xs text-slate-300">&bull; Duplicate Email Detection</span>
+            </div>
+            <pre id="sqlCodeBlock" class="font-mono-code text-xs text-sky-100 leading-relaxed"></pre>
+          </div>
+          <button id="btnApplySqlFix" type="button" class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-bold transition">
+            <i data-lucide="wand-2" class="w-4 h-4"></i>
+            <span id="btnApplySqlFixLabel">Run Cleansing Fix</span>
+          </button>
+        </div>
+
+        <!-- Staging Table -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+              <tr>
+                <th class="py-2.5 px-3 font-semibold">Row</th>
+                <th class="py-2.5 px-3 font-semibold">org_id</th>
+                <th class="py-2.5 px-3 font-semibold">Organisation</th>
+                <th class="py-2.5 px-3 font-semibold">Contact</th>
+                <th class="py-2.5 px-3 font-semibold">Email</th>
+                <th class="py-2.5 px-3 font-semibold">Lead Source</th>
+                <th class="py-2.5 px-3 font-semibold">Validation Status</th>
+              </tr>
+            </thead>
+            <tbody id="migrationTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SCHEMA & CONFIG STUDIO ==================== -->
+    <section id="panel-schema" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Relational Entity Map -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Relational CRM Data Model</h2>
+            <p class="text-xs text-slate-600 mt-0.5">Click any core CRM object to inspect primary keys, foreign-key relationships and recommended custom fields.</p>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button type="button" data-entity="Organisations" class="entity-btn p-3 rounded-xl border-2 border-sky-700 bg-sky-50 text-left transition">
+              <div class="text-[10px] font-bold text-sky-700 uppercase">Parent (1)</div>
+              <div class="text-xs font-bold text-slate-900 mt-0.5">Organisations</div>
+              <div class="text-[11px] text-slate-500">PK: org_id</div>
+            </button>
+            <button type="button" data-entity="People" class="entity-btn p-3 rounded-xl border border-slate-200 bg-white hover:border-sky-600 text-left transition">
+              <div class="text-[10px] font-bold text-teal-700 uppercase">Child (N)</div>
+              <div class="text-xs font-bold text-slate-900 mt-0.5">People</div>
+              <div class="text-[11px] text-slate-500">FK: org_id</div>
+            </button>
+            <button type="button" data-entity="Opportunities" class="entity-btn p-3 rounded-xl border border-slate-200 bg-white hover:border-sky-600 text-left transition">
+              <div class="text-[10px] font-bold text-indigo-700 uppercase">Pipeline (N)</div>
+              <div class="text-xs font-bold text-slate-900 mt-0.5">Opportunities</div>
+              <div class="text-[11px] text-slate-500">FK: org_id, person_id</div>
+            </button>
+            <button type="button" data-entity="Cases" class="entity-btn p-3 rounded-xl border border-slate-200 bg-white hover:border-sky-600 text-left transition">
+              <div class="text-[10px] font-bold text-amber-700 uppercase">Support (N)</div>
+              <div class="text-xs font-bold text-slate-900 mt-0.5">Cases</div>
+              <div class="text-[11px] text-slate-500">FK: org_id, person_id</div>
+            </button>
+          </div>
+
+          <div id="entityDetailCard" class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3"></div>
+        </div>
+
+        <!-- Live Custom Field & Layout Configurator -->
+        <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Custom Field &amp; Layout Configurator</h2>
+            <p class="text-xs text-slate-600 mt-0.5">Toggle or add custom fields on the Organisation record to preview how client requirements translate into clean CRM layouts.</p>
+          </div>
+
+          <div id="customFieldToggles" class="space-y-2"></div>
+
+          <form id="addFieldForm" class="flex gap-2 pt-2 border-t border-slate-200">
+            <input id="newFieldName" type="text" placeholder="Add custom field (e.g. Support SLA Tier)" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-sky-900 hover:bg-sky-800 text-white text-xs font-semibold transition">Add</button>
+          </form>
+
+          <!-- Live CRM Form Layout Preview -->
+          <div class="rounded-xl border border-teal-200 bg-teal-50/40 p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-teal-800">Live CRM Layout Preview &bull; Organisation</span>
+              <span class="text-[10px] text-teal-700 font-medium">Read-Only Preview</span>
+            </div>
+            <div id="layoutPreviewFields" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: REPORTING & RUNBOOK ==================== -->
+    <section id="panel-reporting" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 glass-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Live Queue Distribution</h2>
+              <p class="text-xs text-slate-500">Updates automatically as you route new records in Tab 1.</p>
+            </div>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200">Real-Time</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="queueChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 glass-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Data Migration Quality Breakdown</h2>
+              <p class="text-xs text-slate-500">Reflects your live SQL cleansing progress from Tab 2.</p>
+            </div>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">SQL Audit</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="qualityChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Support Investigation & Escalation Runbook -->
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Support Investigation &amp; Escalation Checklist</h2>
+            <p class="text-xs text-slate-600">How I investigate unfamiliar CRM issues independently before escalating to a lead consultant.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" data-runbook="all" class="runbook-filter px-2.5 py-1 rounded-lg bg-sky-900 text-white text-xs font-semibold">All Steps</button>
+            <button type="button" data-runbook="data" class="runbook-filter px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold">Data &amp; SQL</button>
+            <button type="button" data-runbook="client" class="runbook-filter px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold">Client Comms</button>
+          </div>
+        </div>
+        <div id="runbookGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== LIVE PORTFOLIO PREVIEW ==================== -->
+    <section id="portfolio-preview" class="glass-card rounded-2xl p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Live Portfolio Preview</span>
+          <h2 class="text-base font-bold text-slate-900 mt-0.5">Explore Junior Tseka's Full Portfolio</h2>
+          <p class="text-xs text-slate-600 mt-0.5">
+            Browse live BSA case studies, WhatsApp automation labs, client prototypes and the AI CV Analyzer directly below or open in a full tab.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnTogglePreviewHeight" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+            <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+            <span id="previewHeightLabel">Expand View</span>
+          </button>
+          <a href="https://juniortseka.northernbatch.co.za" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-900 hover:bg-sky-800 text-white text-xs font-semibold transition">
+            <span>Open Full Site</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-teal-300"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100 shadow-inner">
+        <div class="flex items-center justify-between px-3.5 py-2 bg-slate-900 text-slate-200 text-[11px]">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span class="ml-2 font-mono-code text-slate-300">https://juniortseka.northernbatch.co.za</span>
+          </div>
+          <span class="text-teal-300 font-semibold hidden sm:inline">Interactive Preview</span>
+        </div>
+        <iframe
+          id="portfolioIframe"
+          src="https://juniortseka.northernbatch.co.za"
+          title="Junior Tseka Live Portfolio Preview"
+          loading="lazy"
+          class="w-full h-[520px] bg-white transition-all duration-300"
+        ></iframe>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Candidate Profile Modal -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Candidate Snapshot</span>
+          <h3 class="text-xl font-bold text-slate-900 mt-0.5">Junior Lekhudile Tseka</h3>
+          <p class="text-xs text-slate-600">Software Engineer &bull; Systems and Data Support Analyst &bull; Pretoria, South Africa (Remote Ready)</p>
+        </div>
+        <button id="btnCloseProfile" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Close modal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-700 leading-relaxed">
+        I currently serve as a permanent Systems and Data Support Analyst at AllLife Insurance, reporting directly to the CTO. My day-to-day work covers CRM data flows, QContact omnichannel case management, system migrations, UAT defect investigation and operational reporting.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1">
+          <p class="font-bold text-slate-900">Verified CRM &amp; Data Highlights</p>
+          <ul class="list-disc pl-4 text-slate-600 space-y-1">
+            <li>Led Smartz-to-QContact WhatsApp migration and authored agent manuals</li>
+            <li>Raised daily contact rates from ~18% to 41.96% with 0% lead drop</li>
+            <li>Audited and redesigned self-service WhatsApp onboarding (5 defects fixed)</li>
+          </ul>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1">
+          <p class="font-bold text-slate-900">Credentials &amp; Stack</p>
+          <ul class="list-disc pl-4 text-slate-600 space-y-1">
+            <li>IBM Systems Analyst &amp; SAP Business Analyst</li>
+            <li>Oracle Database@AWS Architect &amp; Data Platform</li>
+            <li>HubSpot Inbound, SQL, JavaScript, REST APIs &amp; Excel/Cognos</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 text-xs">
+        <span class="text-slate-600">Email: <strong class="text-slate-900">tsekajnr@outlook.com</strong> &bull; 064 661 2346</span>
+        <div class="flex items-center gap-2">
+          <a href="https://tsekajnr.github.io/BusinessSystemsAnalysis/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-slate-800 transition">BSA Studio</a>
+          <a href="https://juniortseka.northernbatch.co.za" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-sky-900 hover:bg-sky-800 font-semibold text-white transition">Portfolio</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg toast-enter">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400"></i>
+    <span id="toastText">Action completed</span>
+  </div>
+
+  <script>
+    // ==================== STATE ====================
+    const initialRoutedRecords = [
+      { ref: 'CRM-1041', company: 'Northstar Logistics', contact: 'David Patel', email: 'd.patel@northstarlog.co.uk', type: 'Lead', priority: 'High', queue: 'UK New Business Queue', outcome: 'Routed (SLA 2h)', status: 'ok' },
+      { ref: 'CRM-1042', company: 'Harbourview Health', contact: 'Claire Adams', email: 'claire@harbourview.co.uk', type: 'Case', priority: 'High', queue: 'Tier 2 CRM Support', outcome: 'Linked to Org #ORG-204', status: 'ok' },
+      { ref: 'CRM-1043', company: 'Apex Precision Engineering', contact: 'Sarah Jenkins', email: 's.jenkins@apexprecision.co.uk', type: 'Opportunity', priority: 'Medium', queue: 'Client Renewals Desk', outcome: 'Duplicate Merged (1)', status: 'warn' },
+      { ref: 'CRM-1044', company: 'Vanguard Retail Group', contact: 'Thabo Mokoena', email: 'tmokoena@vanguardretail.co.za', type: 'Case', priority: 'Medium', queue: 'Reporting & Data Queue', outcome: 'Webhook Retry Succeeded', status: 'ok' }
+    ];
+
+    const initialMigrationRows = [
+      { id: 1, orgId: 'ORG-101', org: 'Northstar Logistics', contact: 'David Patel', email: 'd.patel@northstarlog.co.uk', source: 'Web Form', issues: [] },
+      { id: 2, orgId: 'ORG-102', org: 'Apex Precision Engineering', contact: 'Sarah Jenkins', email: 's.jenkins@apexprecision.co.uk', source: 'LinkedIn', issues: ['duplicates'] },
+      { id: 3, orgId: 'ORG-102', org: 'Apex Precision Eng.', contact: 'Sarah J.', email: 'S.JENKINS@apexprecision.co.uk', source: 'web-form', issues: ['duplicates', 'sources'] },
+      { id: 4, orgId: 'ORG-999', org: 'Unmatched Legacy Co', contact: 'Mark Evans', email: 'mevans@legacyco.uk', source: 'Referral', issues: ['orphans'] },
+      { id: 5, orgId: 'ORG-104', org: 'Harbourview Health', contact: 'Claire Adams', email: 'claire.adams[at]harbourview', source: 'Partner', issues: ['emails'] },
+      { id: 6, orgId: 'ORG-105', org: 'Vanguard Retail Group', contact: 'Thabo Mokoena', email: 'tmokoena@vanguardretail.co.za', source: 'Web Form', issues: [] },
+      { id: 7, orgId: 'ORG-106', org: 'Solstice Energy', contact: 'Hannah Brooks', email: 'hbrooks@solstice-energy.com', source: 'cold_email_2025', issues: ['sources'] },
+      { id: 8, orgId: 'ORG-107', org: 'Meridian Manufacturing', contact: 'Liam OConnor', email: 'liam@meridianmfg.co.uk', source: 'Referral', issues: [] }
+    ];
+
+    const sqlRules = {
+      duplicates: {
+        title: 'Duplicate Email Detection (Case-Insensitive)',
+        code: `SELECT LOWER(email) AS clean_email, COUNT(*) AS row_count\nFROM staging_contacts\nGROUP BY LOWER(email)\nHAVING COUNT(*) > 1;`,
+        fixLabel: 'Merge Duplicate Contact',
+        toast: 'Merged duplicate email record into primary Organisation ORG-102.'
+      },
+      orphans: {
+        title: 'Orphaned Foreign-Key Check',
+        code: `SELECT s.row_id, s.org_id, s.organisation_name\nFROM staging_contacts s\nLEFT JOIN crm_organisations o ON s.org_id = o.org_id\nWHERE o.org_id IS NULL;`,
+        fixLabel: 'Map Valid Parent Org ID',
+        toast: 'Mapped ORG-999 to verified parent account ORG-108.'
+      },
+      emails: {
+        title: 'Malformed Email Format Audit',
+        code: `SELECT row_id, contact_name, email\nFROM staging_contacts\nWHERE email NOT LIKE '%_@__%.__%'\n   OR email LIKE '%[at]%';`,
+        fixLabel: 'Normalise Email Format',
+        toast: 'Corrected malformed email address to standard RFC format.'
+      },
+      sources: {
+        title: 'Unmapped Picklist Value Check',
+        code: `SELECT row_id, lead_source\nFROM staging_contacts\nWHERE lead_source NOT IN ('Web Form', 'LinkedIn', 'Referral', 'Partner', 'Outbound');`,
+        fixLabel: 'Standardise Lead Sources',
+        toast: 'Mapped legacy source strings to approved CRM picklist values.'
+      }
+    };
+
+    const entitiesData = {
+      Organisations: {
+        desc: 'Master B2B client account record. Every Person, Opportunity and Support Case links back here to prevent orphaned reporting.',
+        keys: ['PK: org_id (VARCHAR)', 'UK: registration_number'],
+        fields: ['organisation_name', 'industry_sector', 'account_tier', 'region_timezone', 'account_owner_id'],
+        relations: '1 Organisation -> Many People, Many Opportunities, Many Cases'
+      },
+      People: {
+        desc: 'Individual customer contacts. Deduplicated on case-insensitive email before any CSV import or webhook sync.',
+        keys: ['PK: person_id', 'FK: org_id -> Organisations.org_id'],
+        fields: ['full_name', 'email_lower (indexed)', 'job_role', 'voip_phone', 'marketing_opt_in'],
+        relations: 'Many People -> 1 Organisation | 1 Person -> Many Cases'
+      },
+      Opportunities: {
+        desc: 'Tracks consulting implementations, license renewals and expansion projects from qualification through closed-won delivery.',
+        keys: ['PK: opp_id', 'FK: org_id', 'FK: primary_contact_id'],
+        fields: ['deal_stage', 'estimated_value', 'close_date', 'lead_source', 'lead_consultant_id'],
+        relations: 'Many Opportunities -> 1 Organisation'
+      },
+      Cases: {
+        desc: 'Contextual CRM support tickets across email, ticketing portal and VoIP phone with SLA timers and root-cause tags.',
+        keys: ['PK: case_id', 'FK: org_id', 'FK: reporter_person_id'],
+        fields: ['case_category', 'priority_sla', 'root_cause_code', 'resolution_notes', 'kb_article_linked'],
+        relations: 'Many Cases -> 1 Organisation & 1 Person'
+      }
+    };
+
+    const runbookSteps = [
+      { step: '01', cat: 'client', title: 'Clarify the Actual Outcome', text: 'Re-read the client ticket or meeting notes and confirm what business outcome they want before changing any system setting.' },
+      { step: '02', cat: 'data', title: 'Check Docs & Previous Cases', text: 'Search internal knowledge base articles and resolved tickets to see if the issue is a known CRM configuration quirk.' },
+      { step: '03', cat: 'data', title: 'Inspect Relational Data & SQL', text: 'Verify parent-child record links, missing foreign keys, picklist mismatches or failed webhook payloads in a safe view.' },
+      { step: '04', cat: 'client', title: 'Document Fix or Escalate Cleanly', text: 'If escalation is required, hand over reproduction steps, affected record IDs and a proposed fix—then update team documentation.' }
+    ];
+
+    let state = {
+      records: JSON.parse(JSON.stringify(initialRoutedRecords)),
+      migrationRows: JSON.parse(JSON.stringify(initialMigrationRows)),
+      activeSql: 'duplicates',
+      activeEntity: 'Organisations',
+      duplicatesCaught: 1,
+      nextRefNum: 1045,
+      customFields: [
+        { id: 'cf1', label: 'Implementation Tier', type: 'Picklist (Starter / Pro / Enterprise)', active: true },
+        { id: 'cf2', label: 'Primary Integration Source', type: 'Picklist (Zapier / Make / API)', active: true },
+        { id: 'cf3', label: 'Renewal Risk Flag', type: 'Boolean + Alert Rule', active: true },
+        { id: 'cf4', label: 'Legacy Migration Batch ID', type: 'Text (Audit Reference)', active: false }
+      ],
+      queueChart: null,
+      qualityChart: null
+    };
+
+    // ==================== HELPERS ====================
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    function updateKPIs() {
+      document.getElementById('kpiRouted').textContent = state.records.length;
+      document.getElementById('kpiDuplicates').textContent = state.duplicatesCaught;
+      const cleanCount = state.migrationRows.filter(r => r.issues.length === 0).length;
+      const pct = Math.round((cleanCount / state.migrationRows.length) * 100);
+      document.getElementById('kpiReadiness').textContent = pct + '%';
+      document.getElementById('kpiCustomFields').textContent = state.customFields.filter(f => f.active).length;
+    }
+
+    // ==================== TAB SWITCHING ====================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isTarget = btn.dataset.tab === tabName;
+        btn.classList.toggle('active', isTarget);
+        if (!isTarget) {
+          btn.classList.add('text-slate-600');
+        } else {
+          btn.classList.remove('text-slate-600');
+        }
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== 'panel-' + tabName);
+      });
+      if (tabName === 'reporting') {
+        renderCharts();
+      }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // ==================== TAB 1: ROUTING ENGINE ====================
+    function renderRoutingTable() {
+      const filterVal = document.getElementById('filterQueueType').value;
+      const tbody = document.getElementById('routingTableBody');
+      const filtered = filterVal === 'ALL' ? state.records : state.records.filter(r => r.type === filterVal);
+
+      tbody.innerHTML = filtered.map(r => {
+        const badgeClass = r.status === 'warn'
+          ? 'bg-amber-50 text-amber-800 border-amber-200'
+          : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-2.5 pr-3 font-mono-code font-semibold text-sky-900">${r.ref}</td>
+            <td class="py-2.5 pr-3">
+              <div class="font-semibold text-slate-900">${r.company}</div>
+              <div class="text-[11px] text-slate-500">${r.contact} &bull; ${r.email}</div>
+            </td>
+            <td class="py-2.5 pr-3 font-medium text-slate-700">${r.type}</td>
+            <td class="py-2.5 pr-3 text-slate-700">${r.queue}</td>
+            <td class="py-2.5">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeClass}">${r.outcome}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function runRoutingSimulation(payload, faults) {
+      const stages = [1, 2, 3, 4].map(n => document.getElementById('stage-' + n));
+      stages.forEach(s => s.classList.remove('stage-active', 'stage-warn', 'stage-error'));
+
+      const trace = [];
+      let status = 'ok';
+      let outcome = 'Routed Cleanly';
+      let queue = payload.type === 'Case'
+        ? (payload.priority === 'High' ? 'Tier 2 CRM Support' : 'Tier 1 Support Desk')
+        : (payload.type === 'Opportunity' ? 'Client Renewals Desk' : 'UK New Business Queue');
+
+      // Stage 1
+      stages[0].classList.add('stage-active');
+      document.getElementById('stage-1-note').textContent = `Validated ${payload.type} for ${payload.contact}.`;
+      trace.push(`<strong>[01 Schema]</strong> Mandatory fields verified for ${payload.email}.`);
+
+      // Stage 2
+      if (faults.dup) {
+        stages[1].classList.add('stage-warn');
+        state.duplicatesCaught += 1;
+        status = 'warn';
+        outcome = 'Duplicate Merged';
+        document.getElementById('stage-2-note').textContent = 'Duplicate email caught — merged into existing Person.';
+        trace.push(`<strong>[02 Dedupe]</strong> Email matched existing CRM contact. Prevented duplicate record and appended activity.`);
+      } else if (faults.orphan) {
+        stages[1].classList.add('stage-warn');
+        status = 'warn';
+        outcome = 'Held for Org Match';
+        queue = 'Data Quality Triage Queue';
+        document.getElementById('stage-2-note').textContent = 'Missing org_id — routed to Data Quality check.';
+        trace.push(`<strong>[02 Org Link]</strong> Parent organisation key missing. Flagged for analyst review before creation.`);
+      } else {
+        stages[1].classList.add('stage-active');
+        document.getElementById('stage-2-note').textContent = `Linked cleanly to ${payload.company}.`;
+        trace.push(`<strong>[02 Org Link]</strong> Matched to active Organisation record with zero duplicates.`);
+      }
+
+      // Stage 3
+      stages[2].classList.add('stage-active');
+      document.getElementById('stage-3-note').textContent = `Assigned to ${queue}.`;
+      trace.push(`<strong>[03 Queue]</strong> Rule matched (${payload.type} / ${payload.priority}) -> <em>${queue}</em>.`);
+
+      // Stage 4
+      if (faults.retry) {
+        stages[3].classList.add('stage-warn');
+        outcome = status === 'warn' ? outcome + ' + Retry OK' : 'Webhook Retry Succeeded';
+        document.getElementById('stage-4-note').textContent = 'Timeout on attempt 1 -> auto-retry succeeded (attempt 2).';
+        trace.push(`<strong>[04 Webhook]</strong> External endpoint timed out (504). Exponential backoff succeeded on retry #2.`);
+      } else {
+        stages[3].classList.add('stage-active');
+        const slaText = payload.priority === 'High' ? '2h' : (payload.priority === 'Medium' ? '8h' : '24h');
+        document.getElementById('stage-4-note').textContent = `SLA timer started (${slaText}) and logged.`;
+        trace.push(`<strong>[04 SLA]</strong> ${slaText} response SLA armed and consultant notified.`);
+      }
+
+      const ref = 'CRM-' + state.nextRefNum++;
+      const fullPayload = {
+        event_ref: ref,
+        timestamp: new Date().toISOString(),
+        record_type: payload.type,
+        priority: payload.priority,
+        organisation: payload.company,
+        contact: { name: payload.contact, email: payload.email.toLowerCase() },
+        routing: {
+          queue: queue,
+          duplicate_detected: faults.dup,
+          missing_org_key: faults.orphan,
+          webhook_retry_used: faults.retry,
+          outcome: outcome
+        }
+      };
+
+      document.getElementById('jsonPreview').textContent = JSON.stringify(fullPayload, null, 2);
+      document.getElementById('traceList').innerHTML = trace.map(item => `<li class="p-2 rounded-lg bg-white border border-slate-200/80">${item}</li>`).join('');
+      document.getElementById('pipelineSummary').textContent = `Latest trace: ${ref} (${payload.company}) -> ${queue}`;
+      const badge = document.getElementById('pipelineBadge');
+      if (status === 'warn' || faults.retry) {
+        badge.textContent = 'Exception Handled';
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
+      } else {
+        badge.textContent = 'Healthy';
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+      }
+
+      state.records.unshift({
+        ref,
+        company: payload.company,
+        contact: payload.contact,
+        email: payload.email,
+        type: payload.type,
+        priority: payload.priority,
+        queue,
+        outcome,
+        status
+      });
+
+      renderRoutingTable();
+      updateKPIs();
+      showToast(`${ref} routed to ${queue}`);
+    }
+
+    const presets = {
+      lead: { company: 'Kestrel Cloud Systems', contact: 'Oliver Grant', email: 'ogrant@kestrelcloud.co.uk', type: 'Lead', priority: 'High', dup: false, orphan: false, retry: false },
+      case: { company: 'Harbourview Health', contact: 'Claire Adams', email: 'claire@harbourview.co.uk', type: 'Case', priority: 'High', dup: false, orphan: false, retry: false },
+      renewal: { company: 'Apex Precision Engineering', contact: 'Sarah Jenkins', email: 's.jenkins@apexprecision.co.uk', type: 'Opportunity', priority: 'Medium', dup: true, orphan: false, retry: false },
+      integration: { company: 'Solstice Energy', contact: 'Hannah Brooks', email: 'hbrooks@solstice-energy.com', type: 'Lead', priority: 'Medium', dup: false, orphan: false, retry: true }
+    };
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = presets[btn.dataset.preset];
+        document.getElementById('inputCompany').value = p.company;
+        document.getElementById('inputContact').value = p.contact;
+        document.getElementById('inputEmail').value = p.email;
+        document.getElementById('inputType').value = p.type;
+        document.getElementById('inputPriority').value = p.priority;
+        document.getElementById('toggleDup').checked = p.dup;
+        document.getElementById('toggleOrphan').checked = p.orphan;
+        document.getElementById('toggleRetry').checked = p.retry;
+        runRoutingSimulation(p, { dup: p.dup, orphan: p.orphan, retry: p.retry });
+      });
+    });
+
+    document.getElementById('eventForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const payload = {
+        company: document.getElementById('inputCompany').value.trim(),
+        contact: document.getElementById('inputContact').value.trim(),
+        email: document.getElementById('inputEmail').value.trim(),
+        type: document.getElementById('inputType').value,
+        priority: document.getElementById('inputPriority').value
+      };
+      const faults = {
+        dup: document.getElementById('toggleDup').checked,
+        orphan: document.getElementById('toggleOrphan').checked,
+        retry: document.getElementById('toggleRetry').checked
+      };
+      runRoutingSimulation(payload, faults);
+    });
+
+    document.getElementById('filterQueueType').addEventListener('change', renderRoutingTable);
+
+    document.getElementById('btnClearLog').addEventListener('click', () => {
+      state.records = JSON.parse(JSON.stringify(initialRoutedRecords));
+      state.duplicatesCaught = 1;
+      state.nextRefNum = 1045;
+      renderRoutingTable();
+      updateKPIs();
+      showToast('Routing simulator reset to initial dataset.');
+    });
+
+    document.getElementById('btnCopyJson').addEventListener('click', () => {
+      const text = document.getElementById('jsonPreview').textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('JSON payload copied.')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('JSON payload copied.'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    // ==================== TAB 2: SQL MIGRATION LAB ====================
+    function renderMigrationLab() {
+      const rule = sqlRules[state.activeSql];
+      document.getElementById('sqlRuleTitle').textContent = '• ' + rule.title;
+      document.getElementById('sqlCodeBlock').textContent = rule.code;
+      document.getElementById('btnApplySqlFixLabel').textContent = rule.fixLabel;
+
+      document.querySelectorAll('.sql-rule-btn').forEach(btn => {
+        const active = btn.dataset.sql === state.activeSql;
+        btn.classList.toggle('border-sky-700', active);
+        btn.classList.toggle('bg-sky-50', active);
+        btn.classList.toggle('ring-1', active);
+        btn.classList.toggle('ring-sky-600', active);
+      });
+
+      ['duplicates', 'orphans', 'emails', 'sources'].forEach(key => {
+        const count = state.migrationRows.filter(r => r.issues.includes(key)).length;
+        const badge = document.getElementById('badge-sql-' + key);
+        if (count === 0) {
+          badge.textContent = 'Clean';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        } else {
+          badge.textContent = count + (count === 1 ? ' row' : ' rows');
+          badge.className = key === 'orphans' || key === 'emails'
+            ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800'
+            : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        }
+      });
+
+      const cleanCount = state.migrationRows.filter(r => r.issues.length === 0).length;
+      const pct = Math.round((cleanCount / state.migrationRows.length) * 100);
+      document.getElementById('migrationScoreText').textContent = `${pct}% (${cleanCount} / ${state.migrationRows.length} Clean)`;
+      document.getElementById('migrationProgressBar').style.width = pct + '%';
+
+      const tbody = document.getElementById('migrationTableBody');
+      tbody.innerHTML = state.migrationRows.map(r => {
+        const isFlagged = r.issues.includes(state.activeSql);
+        const isClean = r.issues.length === 0;
+        const rowClass = isFlagged ? 'row-highlight' : (isClean ? 'row-clean' : '');
+        const statusHtml = isClean
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Import Ready</span>`
+          : r.issues.map(iss => `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-semibold mr-1">${iss}</span>`).join('');
+        return `
+          <tr class="${rowClass}">
+            <td class="py-2.5 px-3 font-mono-code text-slate-500">#${r.id}</td>
+            <td class="py-2.5 px-3 font-mono-code font-semibold text-sky-900">${r.orgId}</td>
+            <td class="py-2.5 px-3 font-medium text-slate-900">${r.org}</td>
+            <td class="py-2.5 px-3 text-slate-700">${r.contact}</td>
+            <td class="py-2.5 px-3 font-mono-code text-[11px] text-slate-700">${r.email}</td>
+            <td class="py-2.5 px-3 text-slate-700">${r.source}</td>
+            <td class="py-2.5 px-3">${statusHtml}</td>
+          </tr>
+        `;
+      }).join('');
+
+      updateKPIs();
+    }
+
+    document.querySelectorAll('.sql-rule-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeSql = btn.dataset.sql;
+        renderMigrationLab();
+      });
+    });
+
+    document.getElementById('btnApplySqlFix').addEventListener('click', () => {
+      const ruleKey = state.activeSql;
+      const hadIssues = state.migrationRows.some(r => r.issues.includes(ruleKey));
+      if (!hadIssues) {
+        showToast('All rows already pass this SQL check.');
+        return;
+      }
+
+      if (ruleKey === 'duplicates') {
+        state.migrationRows.forEach(r => {
+          if (r.id === 3) {
+            r.org = 'Apex Precision Engineering';
+            r.contact = 'Sarah Jenkins (Merged)';
+            r.email = 's.jenkins@apexprecision.co.uk';
+          }
+          r.issues = r.issues.filter(i => i !== 'duplicates');
+        });
+      } else if (ruleKey === 'orphans') {
+        state.migrationRows.forEach(r => {
+          if (r.id === 4) {
+            r.orgId = 'ORG-108';
+            r.org = 'Legacy Co (Verified Parent)';
+          }
+          r.issues = r.issues.filter(i => i !== 'orphans');
+        });
+      } else if (ruleKey === 'emails') {
+        state.migrationRows.forEach(r => {
+          if (r.id === 5) {
+            r.email = 'claire.adams@harbourview.co.uk';
+          }
+          r.issues = r.issues.filter(i => i !== 'emails');
+        });
+      } else if (ruleKey === 'sources') {
+        state.migrationRows.forEach(r => {
+          if (r.source === 'web-form') r.source = 'Web Form';
+          if (r.source === 'cold_email_2025') r.source = 'Outbound';
+          r.issues = r.issues.filter(i => i !== 'sources');
+        });
+      }
+
+      renderMigrationLab();
+      showToast(sqlRules[ruleKey].toast);
+    });
+
+    document.getElementById('btnResetMigration').addEventListener('click', () => {
+      state.migrationRows = JSON.parse(JSON.stringify(initialMigrationRows));
+      renderMigrationLab();
+      showToast('Staging CSV reset to raw uncleaned state.');
+    });
+
+    // ==================== TAB 3: SCHEMA & CONFIG ====================
+    function renderEntityDetails() {
+      const e = entitiesData[state.activeEntity];
+      document.querySelectorAll('.entity-btn').forEach(btn => {
+        const active = btn.dataset.entity === state.activeEntity;
+        btn.classList.toggle('border-2', active);
+        btn.classList.toggle('border-sky-700', active);
+        btn.classList.toggle('bg-sky-50', active);
+        btn.classList.toggle('border', !active);
+        btn.classList.toggle('border-slate-200', !active);
+        btn.classList.toggle('bg-white', !active);
+      });
+
+      document.getElementById('entityDetailCard').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-slate-900">${state.activeEntity} Object Specification</h3>
+          <span class="text-[11px] font-mono-code px-2 py-0.5 rounded bg-sky-100 text-sky-900">${e.relations}</span>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed">${e.desc}</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div class="rounded-lg bg-white border border-slate-200 p-3">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Relational Keys</p>
+            <ul class="space-y-1 font-mono-code text-[11px] text-sky-900">
+              ${e.keys.map(k => `<li>&bull; ${k}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="rounded-lg bg-white border border-slate-200 p-3">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Core Fields</p>
+            <ul class="space-y-1 font-mono-code text-[11px] text-slate-700">
+              ${e.fields.map(f => `<li>&bull; ${f}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    document.querySelectorAll('.entity-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeEntity = btn.dataset.entity;
+        renderEntityDetails();
+      });
+    });
+
+    function renderCustomFields() {
+      const container = document.getElementById('customFieldToggles');
+      container.innerHTML = state.customFields.map(f => `
+        <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-400 cursor-pointer transition">
+          <div>
+            <div class="text-xs font-semibold text-slate-900">${f.label}</div>
+            <div class="text-[11px] text-slate-500">${f.type}</div>
+          </div>
+          <input type="checkbox" data-cf="${f.id}" ${f.active ? 'checked' : ''} class="cf-checkbox w-4 h-4 rounded text-teal-600 focus:ring-teal-500" />
+        </label>
+      `).join('');
+
+      container.querySelectorAll('.cf-checkbox').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const item = state.customFields.find(x => x.id === cb.dataset.cf);
+          if (item) item.active = cb.checked;
+          renderLayoutPreview();
+          updateKPIs();
+        });
+      });
+
+      renderLayoutPreview();
+    }
+
+    function renderLayoutPreview() {
+      const preview = document.getElementById('layoutPreviewFields');
+      const baseFields = [
+        { label: 'Organisation Name', value: 'Apex Precision Engineering' },
+        { label: 'Account Owner', value: 'Lead CRM Consultant' }
+      ];
+      const activeCustom = state.customFields.filter(f => f.active).map(f => ({
+        label: f.label + ' (Custom)',
+        value: 'Configured'
+      }));
+
+      preview.innerHTML = [...baseFields, ...activeCustom].map(item => `
+        <div class="rounded-lg bg-white border border-teal-200/80 px-2.5 py-2">
+          <div class="text-[10px] font-semibold text-slate-500">${item.label}</div>
+          <div class="text-xs font-semibold text-slate-900 mt-0.5">${item.value}</div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('addFieldForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('newFieldName');
+      const name = input.value.trim();
+      if (!name) return;
+      state.customFields.push({
+        id: 'cf' + (Date.now()),
+        label: name,
+        type: 'Custom Client Field',
+        active: true
+      });
+      input.value = '';
+      renderCustomFields();
+      updateKPIs();
+      showToast(`Added custom field "${name}" to Organisation layout.`);
+    });
+
+    // ==================== TAB 4: CHARTS & RUNBOOK ====================
+    function renderCharts() {
+      const counts = { Lead: 0, Case: 0, Opportunity: 0 };
+      state.records.forEach(r => { if (counts[r.type] !== undefined) counts[r.type]++; });
+
+      const ctx1 = document.getElementById('queueChart').getContext('2d');
+      if (state.queueChart) state.queueChart.destroy();
+      state.queueChart = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: ['Sales Leads', 'Support Cases', 'Renewal Opportunities'],
+          datasets: [{
+            label: 'Routed Records',
+            data: [counts.Lead, counts.Case, counts.Opportunity],
+            backgroundColor: ['#0f4c6b', '#0d9488', '#38bdf8'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+      });
+
+      const clean = state.migrationRows.filter(r => r.issues.length === 0).length;
+      const dirty = state.migrationRows.length - clean;
+      const ctx2 = document.getElementById('qualityChart').getContext('2d');
+      if (state.qualityChart) state.qualityChart.destroy();
+      state.qualityChart = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: ['Import Ready', 'Needs SQL Cleansing'],
+          datasets: [{
+            data: [clean, dirty],
+            backgroundColor: ['#0d9488', '#f59e0b'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+    }
+
+    function renderRunbook(filter = 'all') {
+      const items = filter === 'all' ? runbookSteps : runbookSteps.filter(s => s.cat === filter);
+      document.getElementById('runbookGrid').innerHTML = items.map(s => `
+        <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-teal-700">STEP ${s.step}</span>
+            <span class="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${s.cat}</span>
+          </div>
+          <h3 class="text-xs font-bold text-slate-900">${s.title}</h3>
+          <p class="text-[11px] text-slate-600 leading-relaxed">${s.text}</p>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('.runbook-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.runbook-filter').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'runbook-filter px-2.5 py-1 rounded-lg bg-sky-900 text-white text-xs font-semibold'
+            : 'runbook-filter px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold';
+        });
+        renderRunbook(btn.dataset.runbook);
+      });
+    });
+
+    // ==================== PROFILE MODAL ====================
+    const modal = document.getElementById('profileModal');
+    document.getElementById('btnOpenProfile').addEventListener('click', () => {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    });
+    document.getElementById('btnCloseProfile').addEventListener('click', () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+    modal.addEventListener('click', e => {
+      if (e.target === modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    });
+
+    // ==================== PORTFOLIO PREVIEW TOGGLE ====================
+    const btnTogglePreview = document.getElementById('btnTogglePreviewHeight');
+    const portfolioIframe = document.getElementById('portfolioIframe');
+    const previewHeightLabel = document.getElementById('previewHeightLabel');
+    let previewExpanded = false;
+    if (btnTogglePreview && portfolioIframe) {
+      btnTogglePreview.addEventListener('click', () => {
+        previewExpanded = !previewExpanded;
+        portfolioIframe.classList.toggle('h-[520px]', !previewExpanded);
+        portfolioIframe.classList.toggle('h-[820px]', previewExpanded);
+        previewHeightLabel.textContent = previewExpanded ? 'Compact View' : 'Expand View';
+      });
+    }
+
+    // ==================== INIT ====================
+    function init() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+      renderRoutingTable();
+      renderMigrationLab();
+      renderEntityDetails();
+      renderCustomFields();
+      renderRunbook('all');
+      updateKPIs();
+
+      // Seed initial JSON & Trace view without mutating count
+      const seedPayload = {
+        event_ref: 'CRM-1043',
+        record_type: 'Opportunity',
+        priority: 'Medium',
+        organisation: 'Apex Precision Engineering',
+        contact: { name: 'Sarah Jenkins', email: 's.jenkins@apexprecision.co.uk' },
+        routing: { queue: 'Client Renewals Desk', duplicate_detected: true, outcome: 'Duplicate Merged (1)' }
+      };
+      document.getElementById('jsonPreview').textContent = JSON.stringify(seedPayload, null, 2);
+      document.getElementById('traceList').innerHTML = [
+        '<li class="p-2 rounded-lg bg-white border border-slate-200/80"><strong>[01 Schema]</strong> Mandatory fields verified for s.jenkins@apexprecision.co.uk.</li>',
+        '<li class="p-2 rounded-lg bg-white border border-slate-200/80"><strong>[02 Dedupe]</strong> Existing Person matched — prevented duplicate and linked to ORG-102.</li>',
+        '<li class="p-2 rounded-lg bg-white border border-slate-200/80"><strong>[03 Queue]</strong> Routed to <em>Client Renewals Desk</em>.</li>'
+      ].join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
